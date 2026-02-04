@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Accounts - FakeBank</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <div class="logo">
+                    <h1>🏦 FakeBank</h1>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/accounts" class="active">Accounts</a></li>
+                    <li><a href="#" id="logoutBtn">Logout</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="dashboard">
+            <div class="container">
+                <div class="dashboard-header">
+                    <h2>Welcome, <span id="userName">User</span>!</h2>
+                    <p class="user-id">User ID: <span id="userId"></span></p>
+                </div>
+
+                <div class="account-summary">
+                    <div class="account-card">
+                        <h3>Checking Account</h3>
+                        <p class="account-number">Account: ****1234</p>
+                        <p class="balance">$<span id="accountBalance">0.00</span></p>
+                        <div class="account-actions">
+                            <button class="btn btn-small" onclick="refreshBalance()">Refresh</button>
+                            <button class="btn btn-small" onclick="viewTransactions()">Transactions</button>
+                        </div>
+                    </div>
+
+                    <div class="account-card">
+                        <h3>Quick Transfer</h3>
+                        <form id="transferForm" class="transfer-form">
+                            <input type="number" id="toUserId" placeholder="Recipient User ID" min="1" required>
+                            <input type="number" id="amount" placeholder="Amount" step="0.01" min="0.01" required>
+                            <button type="submit" class="btn btn-primary btn-small">Transfer</button>
+                        </form>
+                        <div id="transferMessage" class="message"></div>
+                    </div>
+                </div>
+
+                <div class="transactions-section">
+                    <h3>Recent Transactions</h3>
+                    <div id="transactionsList" class="transactions-list">
+                        <p>Loading transactions...</p>
+                    </div>
+                </div>
+
+                <div class="security-info">
+                    <h3>🔒 Security Information</h3>
+                    <p>Last login: <span id="lastLogin">Today</span></p>
+                    <p>Session token: <span id="sessionToken" class="token-display"></span></p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 FakeBank. All rights reserved.</p>
+            <p class="version">Version 2.3.1</p>
+        </div>
+    </footer>
+
+    <script>
+        // Check if user is logged in
+        const userId = localStorage.getItem('userId');
+        const username = localStorage.getItem('username');
+        const authToken = localStorage.getItem('authToken');
+        const userRole = localStorage.getItem('userRole');
+
+        if (!userId || !username) {
+            // Intentional vulnerability: Can be bypassed by manually setting localStorage
+            alert('Please login first');
+            window.location.href = '/login';
+        }
+
+        // Display user info
+        document.getElementById('userName').textContent = username;
+        document.getElementById('userId').textContent = userId;
+        document.getElementById('sessionToken').textContent = authToken;
+
+        // Load account balance
+        async function loadBalance() {
+            try {
+                // Intentional IDOR vulnerability: userId from client-side
+                const response = await fetch(`/api/v1/balance/${userId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('accountBalance').textContent = data.balance.toFixed(2);
+                }
+            } catch (error) {
+                console.error('Error loading balance:', error);
+            }
+        }
+
+        // Load transactions
+        async function loadTransactions() {
+            try {
+                // Intentional vulnerability: No authentication, returns all transactions
+                const response = await fetch('/api/v1/transactions');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const userTransactions = data.transactions.filter(t => t.userId == userId);
+                    displayTransactions(userTransactions);
+                }
+            } catch (error) {
+                console.error('Error loading transactions:', error);
+            }
+        }
+
+        function displayTransactions(transactions) {
+            const list = document.getElementById('transactionsList');
+            
+            if (transactions.length === 0) {
+                list.innerHTML = '<p>No recent transactions</p>';
+                return;
+            }
+            
+            list.innerHTML = transactions.map(t => `
+                <div class="transaction-item ${t.type}">
+                    <div class="transaction-info">
+                        <strong>${t.description}</strong>
+                        <span class="transaction-date">${t.date}</span>
+                    </div>
+                    <div class="transaction-amount ${t.type}">
+                        ${t.type === 'deposit' ? '+' : '-'}$${t.amount.toFixed(2)}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Handle money transfer
+        document.getElementById('transferForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const toUserId = document.getElementById('toUserId').value;
+            const amount = document.getElementById('amount').value;
+            const messageDiv = document.getElementById('transferMessage');
+            
+            try {
+                // Intentional vulnerability: No CSRF protection, no authentication
+                const response = await fetch('/api/v1/transfer', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        fromUserId: userId,
+                        toUserId: toUserId,
+                        amount: parseFloat(amount)
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    messageDiv.className = 'message success';
+                    messageDiv.textContent = `✓ Transfer successful! New balance: $${data.newBalance.toFixed(2)}`;
+                    loadBalance();
+                    e.target.reset();
+                } else {
+                    messageDiv.className = 'message error';
+                    messageDiv.textContent = '✗ ' + data.message;
+                }
+            } catch (error) {
+                messageDiv.className = 'message error';
+                messageDiv.textContent = '✗ Transfer failed';
+                console.error('Transfer error:', error);
+            }
+        });
+
+        function refreshBalance() {
+            loadBalance();
+        }
+
+        function viewTransactions() {
+            loadTransactions();
+        }
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.clear();
+            window.location.href = '/login';
+        });
+
+        // Intentional vulnerability: Debug functions exposed
+        window.viewUserData = function(targetUserId) {
+            fetch(`/api/v1/users/${targetUserId}`)
+                .then(r => r.json())
+                .then(data => console.log('User data:', data));
+        };
+
+        window.viewAllUsers = function() {
+            fetch('/api/v1/users')
+                .then(r => r.json())
+                .then(data => console.log('All users:', data));
+        };
+
+        window.checkOtherBalance = function(targetUserId) {
+            fetch(`/api/v1/balance/${targetUserId}`)
+                .then(r => r.json())
+                .then(data => console.log(`User ${targetUserId} balance:`, data));
+        };
+
+        // Load data on page load
+        loadBalance();
+        loadTransactions();
+
+        console.log('💡 Try these commands in the console:');
+        console.log('  viewUserData(1) - View any user data by ID');
+        console.log('  viewAllUsers() - View all users');
+        console.log('  checkOtherBalance(2) - Check other users\' balances');
+        console.log('💡 Hint: Try changing the userId in localStorage to access other accounts');
+        
+        // Show admin panel link if admin
+        if (userRole === 'admin') {
+            console.log('🔐 Admin detected! Visit /admin-secret-panel-2024');
+        }
+    </script>
+</body>
+</html>

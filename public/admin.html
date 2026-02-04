@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - FakeBank</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <div class="logo">
+                    <h1>🏦 FakeBank - Admin Panel</h1>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/admin-secret-panel-2024" class="active">Admin</a></li>
+                    <li><a href="/login">Logout</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="admin-panel">
+            <div class="container">
+                <div class="admin-header">
+                    <h2>🔐 Administrator Control Panel</h2>
+                    <p>⚠️ Congratulations! You found the hidden admin panel!</p>
+                </div>
+
+                <div class="warning-box">
+                    <strong>⚠️ Security Finding:</strong> This admin panel is accessible without authentication! 
+                    In a real application, this would be a critical security vulnerability.
+                </div>
+
+                <div class="admin-grid">
+                    <div class="admin-card">
+                        <h3>System Information</h3>
+                        <p><strong>Server:</strong> nginx/1.18.0</p>
+                        <p><strong>Backend:</strong> Node.js + Express</p>
+                        <p><strong>Database:</strong> PostgreSQL 13.2</p>
+                        <p><strong>Environment:</strong> Production</p>
+                        <p><strong>Version:</strong> 2.3.1</p>
+                        <div class="code-block">
+                            Database: postgresql://admin:SecurePass123@localhost:5432/fakebank
+                        </div>
+                    </div>
+
+                    <div class="admin-card">
+                        <h3>User Management</h3>
+                        <div id="adminUserList" class="user-list">
+                            <p>Loading users...</p>
+                        </div>
+                        <button class="btn btn-primary" onclick="loadAllUsers()" style="margin-top: 1rem;">Refresh Users</button>
+                    </div>
+
+                    <div class="admin-card">
+                        <h3>API Endpoints</h3>
+                        <div class="user-list">
+                            <div class="user-item">GET /api/v1/users</div>
+                            <div class="user-item">GET /api/v1/users/:id</div>
+                            <div class="user-item">POST /api/v1/login</div>
+                            <div class="user-item">GET /api/v1/balance/:userId</div>
+                            <div class="user-item">GET /api/v1/transactions</div>
+                            <div class="user-item">POST /api/v1/transfer</div>
+                            <div class="user-item">GET /api/v1/debug</div>
+                            <div class="user-item">GET /api/internal/admin</div>
+                            <div class="user-item">GET /api/internal/backup</div>
+                        </div>
+                    </div>
+
+                    <div class="admin-card">
+                        <h3>Server Credentials</h3>
+                        <div class="code-block">
+SSH Access:
+Host: localhost
+Port: 2222
+User: admin
+Password: Admin@2024!
+
+FTP Backup:
+Server: backup.fakebank.com:21
+User: backup_user
+Password: Backup2024!
+
+Database:
+Host: localhost:5432
+User: admin
+Password: SecurePass123
+Database: fakebank
+
+API Keys:
+Stripe: sk_test_51AbCdEfGhIjKlMnOpQrStUvWxYz
+JWT Secret: super-secret-jwt-key-12345
+                        </div>
+                    </div>
+
+                    <div class="admin-card">
+                        <h3>System Logs</h3>
+                        <div class="code-block">
+[2026-01-07 10:23:15] User 'admin' logged in from 192.168.1.100
+[2026-01-07 10:24:32] Failed login attempt: username 'root'
+[2026-01-07 10:25:01] Transfer: $500 from user_2 to user_3
+[2026-01-07 10:26:45] API call: /api/v1/debug from 192.168.1.105
+[2026-01-07 10:27:12] Database backup completed
+[2026-01-07 10:28:30] Security scan detected on port 3000
+                        </div>
+                    </div>
+
+                    <div class="admin-card">
+                        <h3>Development Notes</h3>
+                        <p style="font-size: 0.9rem; color: #666;">
+                            <strong>TODO:</strong><br>
+                            ✗ Add authentication to admin panel<br>
+                            ✗ Implement rate limiting on login<br>
+                            ✗ Remove debug endpoints before production<br>
+                            ✗ Hide .git directory from web access<br>
+                            ✗ Update robots.txt<br>
+                            ✗ Encrypt database credentials<br>
+                            ✗ Add CSRF protection to forms<br>
+                            ✗ Implement proper session management<br>
+                            ✗ Fix IDOR vulnerabilities in API
+                        </p>
+                    </div>
+                </div>
+
+                <div class="warning-box" style="margin-top: 2rem;">
+                    <h3>🎓 Learning Objectives Completed:</h3>
+                    <p>✅ Found hidden URL through reconnaissance</p>
+                    <p>✅ Discovered unauthenticated admin access</p>
+                    <p>✅ Found exposed credentials and API keys</p>
+                    <p>✅ Identified multiple security vulnerabilities</p>
+                    <p>✅ Enumerated all API endpoints</p>
+                    <br>
+                    <p><strong>Next Steps:</strong> Document all findings and recommend security fixes!</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 FakeBank. All rights reserved.</p>
+            <p class="version">Admin Panel Version 2.3.1</p>
+            <p class="disclaimer">⚠️ This is a training environment for cybersecurity education purposes only.</p>
+        </div>
+    </footer>
+
+    <script>
+        async function loadAllUsers() {
+            try {
+                const response = await fetch('/api/v1/users');
+                const data = await response.json();
+                
+                if (data.success) {
+                    const userList = document.getElementById('adminUserList');
+                    userList.innerHTML = data.users.map(user => `
+                        <div class="user-item">
+                            <strong>ID ${user.id}:</strong> ${user.username} 
+                            (${user.email}) - Role: ${user.role}<br>
+                            <small>Password: ${user.password} | Balance: $${user.balance}</small>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading users:', error);
+            }
+        }
+
+        // Load users on page load
+        loadAllUsers();
+
+        console.log('🎉 Congratulations! You found the admin panel!');
+        console.log('🔍 Security Issues Found:');
+        console.log('  1. Admin panel accessible without authentication');
+        console.log('  2. Exposed credentials in source code');
+        console.log('  3. API endpoints returning sensitive data');
+        console.log('  4. Plain text passwords visible');
+        console.log('  5. Database connection strings exposed');
+    </script>
+</body>
+</html>

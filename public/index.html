@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FakeBank - Secure Online Banking</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Intentional vulnerability: Comments reveal information -->
+    <!-- TODO: Remove debug endpoint before production deployment -->
+    <!-- Admin panel: /admin-secret-panel-2024 -->
+    <!-- API Documentation: /api/v1/debug -->
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <div class="logo">
+                    <h1>🏦 FakeBank</h1>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/login">Login</a></li>
+                    <li><a href="/accounts">Accounts</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container">
+                <h2>Welcome to FakeBank</h2>
+                <p class="tagline">Your Trusted Partner in Digital Banking</p>
+                <p class="subtitle">Secure • Reliable • Innovative</p>
+                <div class="cta-buttons">
+                    <a href="/login" class="btn btn-primary">Login to Your Account</a>
+                    <a href="#features" class="btn btn-secondary">Learn More</a>
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="features">
+            <div class="container">
+                <h2>Our Services</h2>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="icon">💳</div>
+                        <h3>Personal Banking</h3>
+                        <p>Manage your accounts, transfers, and payments with ease.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="icon">📱</div>
+                        <h3>Mobile Banking</h3>
+                        <p>Bank on the go with our secure mobile platform.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="icon">🔒</div>
+                        <h3>Secure Transactions</h3>
+                        <p>Bank-grade security for all your transactions.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="icon">📊</div>
+                        <h3>Financial Planning</h3>
+                        <p>Tools to help you achieve your financial goals.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="about" class="about">
+            <div class="container">
+                <h2>About FakeBank</h2>
+                <p>FakeBank has been serving customers since 2010. We pride ourselves on providing secure, reliable banking services to individuals and businesses worldwide.</p>
+                <div class="stats">
+                    <div class="stat">
+                        <h3>1M+</h3>
+                        <p>Active Customers</p>
+                    </div>
+                    <div class="stat">
+                        <h3>$50B+</h3>
+                        <p>Assets Managed</p>
+                    </div>
+                    <div class="stat">
+                        <h3>24/7</h3>
+                        <p>Customer Support</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="contact">
+            <div class="container">
+                <h2>Contact Us</h2>
+                <p>Need help? Our support team is here for you.</p>
+                <div class="contact-info">
+                    <p>📞 Phone: 1-800-FAKE-BANK</p>
+                    <p>📧 Email: support@fakebank.com</p>
+                    <p>🏢 Address: 123 Banking Street, Finance City, FC 12345</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 FakeBank. All rights reserved.</p>
+            <p class="version">Version 2.3.1 | Build 20260105-1543</p>
+            <p class="disclaimer">⚠️ This is a training environment for cybersecurity education purposes only.</p>
+        </div>
+    </footer>
+
+    <!-- Hidden developer comments - Information disclosure vulnerability -->
+    <!-- 
+        Development Notes:
+        - API Base URL: /api/v1
+        - Test credentials: admin/admin123, test/test
+        - Database: PostgreSQL running on port 5432
+        - SSH access available on port 2222
+        - Remember to check /api/v1/debug for endpoint list
+    -->
+
+    <script src="script.js"></script>
+</body>
+</html>

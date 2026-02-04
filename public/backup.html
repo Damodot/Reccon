@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Backup System - FakeBank</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <div class="logo">
+                    <h1>🏦 FakeBank - Backup System</h1>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/backup" class="active">Backup</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="admin-panel">
+            <div class="container">
+                <div class="admin-header">
+                    <h2>💾 Backup & Recovery System</h2>
+                    <p>⚠️ Another hidden page discovered!</p>
+                </div>
+
+                <div class="warning-box">
+                    <strong>⚠️ Security Finding:</strong> Backup system is publicly accessible!
+                </div>
+
+                <div class="admin-grid">
+                    <div class="admin-card">
+                        <h3>Backup Schedule</h3>
+                        <p><strong>Frequency:</strong> Daily at 2:00 AM</p>
+                        <p><strong>Retention:</strong> 30 days</p>
+                        <p><strong>Location:</strong> ftp://backup.fakebank.com:21/backups</p>
+                        <p><strong>Last Backup:</strong> 2026-01-07 02:00:00</p>
+                        <p><strong>Status:</strong> ✅ Completed Successfully</p>
+                    </div>
+
+                    <div class="admin-card">
+                        <h3>FTP Credentials</h3>
+                        <div class="code-block">
+Server: backup.fakebank.com
+Port: 21
+Protocol: FTP (unencrypted)
+Username: backup_user
+Password: Backup2024!
+Directory: /backups/fakebank
+                        </div>
+                    </div>
+
+                    <div class="admin-card">
+                        <h3>Available Backups</h3>
+                        <div class="user-list">
+                            <div class="user-item">fakebank_backup_2026-01-07.sql.gz (245 MB)</div>
+                            <div class="user-item">fakebank_backup_2026-01-06.sql.gz (243 MB)</div>
+                            <div class="user-item">fakebank_backup_2026-01-05.sql.gz (241 MB)</div>
+                            <div class="user-item">fakebank_backup_2026-01-04.sql.gz (240 MB)</div>
+                            <div class="user-item">fakebank_backup_2026-01-03.sql.gz (238 MB)</div>
+                        </div>
+                    </div>
+
+                    <div class="admin-card">
+                        <h3>Backup Configuration</h3>
+                        <div class="code-block">
+#!/bin/bash
+# Backup script for FakeBank database
+
+DB_HOST="localhost"
+DB_PORT="5432"
+DB_NAME="fakebank"
+DB_USER="admin"
+DB_PASS="SecurePass123"
+
+BACKUP_DIR="/var/backups/fakebank"
+FTP_HOST="backup.fakebank.com"
+FTP_USER="backup_user"
+FTP_PASS="Backup2024!"
+
+# Create backup
+pg_dump -h $DB_HOST -p $DB_PORT -U $DB_USER $DB_NAME | gzip > $BACKUP_DIR/fakebank_backup_$(date +%Y-%m-%d).sql.gz
+
+# Upload to FTP
+lftp -u $FTP_USER,$FTP_PASS $FTP_HOST <<EOF
+cd /backups/fakebank
+put $BACKUP_DIR/fakebank_backup_$(date +%Y-%m-%d).sql.gz
+bye
+EOF
+                        </div>
+                    </div>
+                </div>
+
+                <div class="warning-box" style="margin-top: 2rem;">
+                    <h3>🎓 More Security Issues Found:</h3>
+                    <p>✅ Backup system accessible without authentication</p>
+                    <p>✅ FTP credentials exposed (unencrypted protocol)</p>
+                    <p>✅ Database credentials in backup scripts</p>
+                    <p>✅ Backup schedule information disclosed</p>
+                    <p>✅ Script contains hardcoded passwords</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 FakeBank. All rights reserved.</p>
+            <p class="disclaimer">⚠️ This is a training environment for cybersecurity education purposes only.</p>
+        </div>
+    </footer>
+</body>
+</html>
