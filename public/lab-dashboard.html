@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎓 Pentesting Lab Dashboard - FakeBank</title>
+    <link rel="stylesheet" href="/styles.css">
+    <style>
+        .lab-hero { background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460); color: white; padding: 3rem 0; text-align: center; }
+        .lab-hero h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        .lab-hero p { font-size: 1.1rem; opacity: 0.9; max-width: 700px; margin: 0 auto; }
+        .methodology-bar { background: #0f3460; color: #fff; padding: 1rem 0; text-align: center; font-size: 0.95rem; }
+        .methodology-bar span { margin: 0 0.5rem; padding: 0.3rem 0.8rem; background: rgba(255,255,255,0.1); border-radius: 20px; display: inline-block; margin-bottom: 0.3rem; }
+        .methodology-bar span.active { background: #e94560; }
+        .lab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; padding: 2rem 0; }
+        .lab-card { background: white; border-radius: 12px; padding: 2rem; box-shadow: 0 4px 15px rgba(0,0,0,0.08); border-left: 5px solid; transition: transform 0.2s, box-shadow 0.2s; }
+        .lab-card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,0.12); }
+        .lab-card h3 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+        .lab-card .owasp-tag { display: inline-block; background: #fee2e2; color: #dc2626; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600; margin-bottom: 0.8rem; }
+        .lab-card .difficulty { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.75rem; font-weight: 600; margin-left: 0.5rem; }
+        .diff-beginner { background: #d1fae5; color: #059669; }
+        .diff-intermediate { background: #fef3c7; color: #d97706; }
+        .diff-advanced { background: #fee2e2; color: #dc2626; }
+        .lab-card p { color: #6b7280; font-size: 0.95rem; margin-bottom: 1rem; }
+        .lab-card .exercise-count { font-size: 0.85rem; color: #9ca3af; margin-bottom: 1rem; }
+        .lab-card .skills { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.2rem; }
+        .lab-card .skills span { background: #f3f4f6; color: #374151; padding: 0.2rem 0.5rem; border-radius: 6px; font-size: 0.75rem; }
+        .lab-card a.lab-btn { display: inline-block; padding: 0.6rem 1.5rem; background: #2563eb; color: white; text-decoration: none; border-radius: 8px; font-weight: 500; transition: background 0.2s; }
+        .lab-card a.lab-btn:hover { background: #1d4ed8; }
+        .card-idor { border-color: #ef4444; }
+        .card-jwt { border-color: #f59e0b; }
+        .card-logic { border-color: #8b5cf6; }
+        .card-auth { border-color: #3b82f6; }
+        .card-xss { border-color: #ec4899; }
+        .card-api { border-color: #10b981; }
+        .card-ssrf { border-color: #f97316; }
+        .card-crypto { border-color: #6366f1; }
+        .card-report { border-color: #14b8a6; }
+        .progress-section { background: #f9fafb; padding: 2rem 0; }
+        .progress-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+        .progress-item { background: white; padding: 1.5rem; border-radius: 8px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .progress-item .number { font-size: 2rem; font-weight: bold; color: #2563eb; }
+        .quick-start { background: #1e40af; color: white; padding: 2rem; border-radius: 12px; margin: 2rem 0; }
+        .quick-start h3 { margin-bottom: 1rem; }
+        .quick-start code { background: rgba(255,255,255,0.15); padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.9rem; }
+        .quick-start ol { margin-left: 1.5rem; }
+        .quick-start li { margin-bottom: 0.5rem; }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar">
+            <div class="container">
+                <div class="logo"><h1>🏦 FakeBank Lab</h1></div>
+                <ul class="nav-links">
+                    <li><a href="/">Bank Site</a></li>
+                    <li><a href="/lab" class="active">Lab Dashboard</a></li>
+                    <li><a href="/lab/report">Report Template</a></li>
+                    <li><a href="/api/v1/owasp-map">OWASP Map</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <section class="lab-hero">
+        <div class="container">
+            <h1>🎓 Penetration Testing Training Lab</h1>
+            <p>A comprehensive, hands-on lab covering PTES methodology, OWASP Top 10, and real-world attack techniques. Complete the exercises below to build professional pentesting skills.</p>
+        </div>
+    </section>
+
+    <div class="methodology-bar">
+        <strong>PTES Phases:</strong>
+        <span>1. Pre-Engagement</span>
+        <span class="active">2. Intelligence Gathering</span>
+        <span>3. Threat Modeling</span>
+        <span class="active">4. Vulnerability Analysis</span>
+        <span class="active">5. Exploitation</span>
+        <span>6. Post-Exploitation</span>
+        <span class="active">7. Reporting</span>
+    </div>
+
+    <main>
+        <div class="container">
+            <div class="quick-start">
+                <h3>⚡ Quick Start for Students</h3>
+                <ol>
+                    <li>Open your browser's <strong>Developer Tools</strong> (F12) — you'll need the <strong>Network</strong> tab and <strong>Console</strong></li>
+                    <li>Install <strong>Burp Suite Community Edition</strong> or use <code>curl</code> from the terminal</li>
+                    <li>Work through each lab module in order — they build on each other</li>
+                    <li>Document every finding using the <a href="/lab/report" style="color:#93c5fd;">Report Template</a></li>
+                    <li>Reference the <a href="/api/v1/owasp-map" style="color:#93c5fd;">OWASP Map</a> to see which WSTG tests each lab covers</li>
+                </ol>
+            </div>
+
+            <section class="progress-section" style="background:transparent; padding:1rem 0;">
+                <div class="progress-grid">
+                    <div class="progress-item"><div class="number">9</div><div>Lab Modules</div></div>
+                    <div class="progress-item"><div class="number">50+</div><div>Exercises</div></div>
+                    <div class="progress-item"><div class="number">10</div><div>OWASP Top 10 Categories</div></div>
+                    <div class="progress-item"><div class="number">30+</div><div>Vulnerable Endpoints</div></div>
+                </div>
+            </section>
+
+            <div class="lab-grid">
+
+                <div class="lab-card card-idor">
+                    <h3>🔓 Lab 1: IDOR & Broken Access Control</h3>
+                    <span class="owasp-tag">OWASP A01:2021</span>
+                    <span class="difficulty diff-beginner">Beginner</span>
+                    <p>Learn to find and exploit Insecure Direct Object References. Access other users' profiles, messages, balances, and support tickets by manipulating IDs.</p>
+                    <div class="exercise-count">📝 8 exercises • Est. 45 min</div>
+                    <div class="skills"><span>IDOR</span><span>Horizontal Escalation</span><span>Vertical Escalation</span><span>Burp Suite</span></div>
+                    <a href="/lab/idor" class="lab-btn">Start Lab →</a>
+                </div>
+
+                <div class="lab-card card-auth">
+                    <h3>🔑 Lab 2: Authentication & Sessions</h3>
+                    <span class="owasp-tag">OWASP A07:2021</span>
+                    <span class="difficulty diff-intermediate">Intermediate</span>
+                    <p>Attack authentication flows: username enumeration, MFA bypass, session fixation, predictable reset tokens, OAuth flaws, and session management weaknesses.</p>
+                    <div class="exercise-count">📝 10 exercises • Est. 60 min</div>
+                    <div class="skills"><span>Auth Bypass</span><span>MFA</span><span>Session Fixation</span><span>OAuth</span><span>Password Reset</span></div>
+                    <a href="/lab/auth" class="lab-btn">Start Lab →</a>
+                </div>
+
+                <div class="lab-card card-jwt">
+                    <h3>🎫 Lab 3: JWT Manipulation</h3>
+                    <span class="owasp-tag">OWASP A08:2021</span>
+                    <span class="difficulty diff-intermediate">Intermediate</span>
+                    <p>Decode, tamper with, and forge JSON Web Tokens. Exploit the "alg: none" vulnerability and escalate privileges by modifying token claims.</p>
+                    <div class="exercise-count">📝 6 exercises • Est. 45 min</div>
+                    <div class="skills"><span>JWT</span><span>Base64</span><span>Algorithm Confusion</span><span>Token Forgery</span></div>
+                    <a href="/lab/jwt" class="lab-btn">Start Lab →</a>
+                </div>
+
+                <div class="lab-card card-logic">
+                    <h3>🧠 Lab 4: Business Logic Flaws</h3>
+                    <span class="owasp-tag">OWASP A04:2021</span>
+                    <span class="difficulty diff-advanced">Advanced</span>
+                    <p>Exploit flaws in application logic: negative quantities, coupon abuse, payment bypass, negative transfers, and race conditions. No scanner can find these!</p>
+                    <div class="exercise-count">📝 7 exercises • Est. 50 min</div>
+                    <div class="skills"><span>Logic Flaws</span><span>Business Flow</span><span>Price Manipulation</span><span>Coupon Abuse</span></div>
+                    <a href="/lab/logic" class="lab-btn">Start Lab →</a>
+                </div>
+
+                <div class="lab-card card-xss">
+                    <h3>💉 Lab 5: XSS & Input Validation Bypass</h3>
+                    <span class="owasp-tag">OWASP A03:2021</span>
+                    <span class="difficulty diff-intermediate">Intermediate</span>
+                    <p>Practice reflected XSS, stored XSS, and filter bypass techniques using URL encoding, hex encoding, double encoding, and creative payloads.</p>
+                    <div class="exercise-count">📝 8 exercises • Est. 50 min</div>
+                    <div class="skills"><span>XSS</span><span>Encoding</span><span>Filter Bypass</span><span>DOM XSS</span><span>Stored XSS</span></div>
+                    <a href="/lab/xss" class="lab-btn">Start Lab →</a>
+                </div>
+
+                <div class="lab-card card-api">
+                    <h3>🔌 Lab 6: API Security & Mass Assignment</h3>
+                    <span class="owasp-tag">OWASP A01/A08:2021</span>
+                    <span class="difficulty diff-intermediate">Intermediate</span>
+                    <p>Exploit API design flaws: mass assignment on registration, data over-fetching, GraphQL abuse, bulk data export, and missing rate limiting.</p>
+                    <div class="exercise-count">📝 6 exercises • Est. 40 min</div>
+                    <div class="skills"><span>Mass Assignment</span><span>GraphQL</span><span>Rate Limiting</span><span>Data Exposure</span></div>
+                    <a href="/lab/api" class="lab-btn">Start Lab →</a>
+                </div>
+
+                <div class="lab-card card-ssrf">
+                    <h3>🌐 Lab 7: SSRF (Server-Side Request Forgery)</h3>
+                    <span class="owasp-tag">OWASP A10:2021</span>
+                    <span class="difficulty diff-advanced">Advanced</span>
+                    <p>Force the server to make requests on your behalf. Access internal services, cloud metadata endpoints, and scan internal networks.</p>
+                    <div class="exercise-count">📝 5 exercises • Est. 35 min</div>
+                    <div class="skills"><span>SSRF</span><span>Cloud Metadata</span><span>Internal Scanning</span><span>Webhooks</span></div>
+                    <a href="/lab/ssrf" class="lab-btn">Start Lab →</a>
+                </div>
+
+                <div class="lab-card card-crypto">
+                    <h3>🔐 Lab 8: Cryptographic Misuse</h3>
+                    <span class="owasp-tag">OWASP A02:2021</span>
+                    <span class="difficulty diff-intermediate">Intermediate</span>
+                    <p>Identify weak hashing (MD5, SHA1), hardcoded encryption keys, static IVs, missing HTTPS, and absent security headers.</p>
+                    <div class="exercise-count">📝 5 exercises • Est. 30 min</div>
+                    <div class="skills"><span>Hashing</span><span>Encryption</span><span>TLS</span><span>Security Headers</span></div>
+                    <a href="/lab/crypto" class="lab-btn">Start Lab →</a>
+                </div>
+
+                <div class="lab-card card-report">
+                    <h3>📝 Lab 9: Professional Pentest Reporting</h3>
+                    <span class="owasp-tag">PTES Phase 7</span>
+                    <span class="difficulty diff-beginner">All Levels</span>
+                    <p>Write a professional penetration test report. Use the provided template to document findings with evidence, impact, and remediation guidance.</p>
+                    <div class="exercise-count">📝 Report template + 3 exercises • Est. 60 min</div>
+                    <div class="skills"><span>Executive Summary</span><span>Technical Findings</span><span>Remediation</span><span>CVSS Scoring</span></div>
+                    <a href="/lab/report" class="lab-btn">Start Lab →</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 FakeBank Pentesting Lab. For educational purposes only.</p>
+            <p class="disclaimer">⚠️ Never use these techniques on systems without explicit written permission.</p>
+        </div>
+    </footer>
+</body>
+</html>

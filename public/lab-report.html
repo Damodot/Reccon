@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab 9: Professional Pentest Reporting - FakeBank</title>
+    <link rel="stylesheet" href="/styles.css">
+    <style>
+        .lab-header{background:linear-gradient(135deg,#64748b,#1e293b);color:#fff;padding:2rem 0;}
+        .exercise{background:#fff;border-radius:10px;padding:2rem;margin:1.5rem 0;box-shadow:0 2px 10px rgba(0,0,0,.08);border-left:4px solid #64748b;}
+        .exercise h3{color:#1e293b;margin-bottom:.5rem;}.exercise .objective{background:#f8fafc;padding:1rem;border-radius:6px;margin:1rem 0;}
+        .exercise .hint{background:#fffbeb;padding:1rem;border-radius:6px;margin:1rem 0;border-left:3px solid #f59e0b;display:none;}
+        .exercise .solution{background:#f0fdf4;padding:1rem;border-radius:6px;margin:1rem 0;border-left:3px solid #22c55e;display:none;}
+        .toggle-btn{padding:.4rem .8rem;font-size:.85rem;cursor:pointer;border:1px solid #ddd;border-radius:4px;background:#f9fafb;margin-right:.5rem;}
+        code{background:#1f2937;color:#10b981;padding:.2rem .5rem;border-radius:4px;font-size:.85rem;}
+        pre{background:#1f2937;color:#10b981;padding:1rem;border-radius:6px;overflow-x:auto;margin:1rem 0;white-space:pre-wrap;}
+        .owasp-ref{display:inline-block;background:#fee2e2;color:#dc2626;padding:.2rem .6rem;border-radius:12px;font-size:.75rem;font-weight:600;margin-bottom:.5rem;}
+        .nav-lab{display:flex;justify-content:space-between;margin:2rem 0;}.nav-lab a{padding:.6rem 1.2rem;background:#2563eb;color:#fff;text-decoration:none;border-radius:6px;}
+        .concept-box{background:#f8fafc;border-left:4px solid #64748b;padding:1.5rem;border-radius:0 8px 8px 0;margin:1.5rem 0;}
+        .concept-box h3{color:#1e293b;margin-bottom:.5rem;}
+        .report-template{background:#fefce8;border:2px dashed #ca8a04;padding:1.5rem;border-radius:8px;margin:1rem 0;}
+        .report-template h4{color:#854d0e;margin-bottom:.5rem;}
+        .severity-badge{display:inline-block;padding:.3rem .8rem;border-radius:4px;font-weight:700;font-size:.85rem;color:#fff;margin:.2rem;}
+        .sev-critical{background:#dc2626;} .sev-high{background:#ea580c;} .sev-medium{background:#ca8a04;} .sev-low{background:#16a34a;} .sev-info{background:#2563eb;}
+        .ptes-phase{background:#f1f5f9;border-radius:8px;padding:1rem;margin:.5rem 0;display:flex;align-items:center;gap:1rem;}
+        .ptes-phase .phase-num{background:#2563eb;color:#fff;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;}
+    </style>
+</head>
+<body>
+    <header><nav class="navbar"><div class="container"><div class="logo"><h1>🏦 FakeBank Lab</h1></div>
+        <ul class="nav-links"><li><a href="/lab">← Dashboard</a></li><li><a href="/lab/ssrf">SSRF</a></li><li><a href="/lab/crypto">Crypto</a></li><li><a href="/lab/report" class="active">Report</a></li></ul>
+    </div></nav></header>
+
+    <section class="lab-header"><div class="container">
+        <span class="owasp-ref">PTES — Reporting Phase</span>
+        <h1>📝 Lab 9: Professional Pentest Reporting</h1>
+        <p>Learn to write a professional penetration test report following PTES methodology with CVSS scoring.</p>
+    </div></section>
+
+    <main><div class="container">
+
+        <div class="concept-box">
+            <h3>📋 PTES Methodology — The 7 Phases</h3>
+            <p>The <strong>Penetration Testing Execution Standard (PTES)</strong> defines the complete pentest lifecycle:</p>
+            <div class="ptes-phase"><div class="phase-num">1</div><div><strong>Pre-engagement Interactions</strong> — Scope, rules of engagement, legal agreements</div></div>
+            <div class="ptes-phase"><div class="phase-num">2</div><div><strong>Intelligence Gathering</strong> — OSINT, DNS, network mapping, technology fingerprinting</div></div>
+            <div class="ptes-phase"><div class="phase-num">3</div><div><strong>Threat Modeling</strong> — Identify assets, entry points, attack surfaces</div></div>
+            <div class="ptes-phase"><div class="phase-num">4</div><div><strong>Vulnerability Analysis</strong> — Scan, test, identify weaknesses</div></div>
+            <div class="ptes-phase"><div class="phase-num">5</div><div><strong>Exploitation</strong> — Prove impact by exploiting vulnerabilities</div></div>
+            <div class="ptes-phase"><div class="phase-num">6</div><div><strong>Post-Exploitation</strong> — Privilege escalation, lateral movement, data exfiltration</div></div>
+            <div class="ptes-phase"><div class="phase-num">7</div><div><strong>Reporting</strong> — Document findings, evidence, impact, and remediation</div></div>
+        </div>
+
+        <div class="concept-box">
+            <h3>📊 CVSS v3.1 Scoring</h3>
+            <p>The Common Vulnerability Scoring System rates vulnerabilities on a 0–10 scale:</p>
+            <p>
+                <span class="severity-badge sev-critical">Critical 9.0–10.0</span>
+                <span class="severity-badge sev-high">High 7.0–8.9</span>
+                <span class="severity-badge sev-medium">Medium 4.0–6.9</span>
+                <span class="severity-badge sev-low">Low 0.1–3.9</span>
+                <span class="severity-badge sev-info">Info 0.0</span>
+            </p>
+            <p><strong>Base Score Metrics:</strong> Attack Vector (Network/Adjacent/Local/Physical) · Attack Complexity (Low/High) · Privileges Required (None/Low/High) · User Interaction (None/Required) · Scope (Changed/Unchanged) · Confidentiality/Integrity/Availability Impact (None/Low/High)</p>
+            <p>Use the calculator: <a href="https://www.first.org/cvss/calculator/3.1" target="_blank">https://www.first.org/cvss/calculator/3.1</a></p>
+        </div>
+
+        <div class="exercise">
+            <h3>Exercise 9.1: Write an Executive Summary</h3>
+            <div class="objective"><strong>🎯 Objective:</strong> Write a 1-page executive summary of your FakeBank assessment for a non-technical audience (CEO, board).</div>
+            <div class="report-template">
+                <h4>📄 Executive Summary Template</h4>
+                <pre>
+PENETRATION TEST REPORT — EXECUTIVE SUMMARY
+=============================================
+Client:          FakeBank Financial Services
+Assessment Date: [Date]
+Assessor:        [Your Name]
+Scope:           Web application at http://localhost:3000
+
+OVERALL RISK RATING: [Critical / High / Medium / Low]
+
+SUMMARY OF FINDINGS:
+┌──────────────┬───────┐
+│ Severity     │ Count │
+├──────────────┼───────┤
+│ Critical     │  ___  │
+│ High         │  ___  │
+│ Medium       │  ___  │
+│ Low          │  ___  │
+│ Informational│  ___  │
+├──────────────┼───────┤
+│ TOTAL        │  ___  │
+└──────────────┴───────┘
+
+KEY FINDINGS:
+1. [Most critical finding — 1 sentence impact statement]
+2. [Second most critical — 1 sentence impact statement]
+3. [Third — 1 sentence impact statement]
+
+BUSINESS IMPACT:
+[2-3 sentences explaining what an attacker could do,
+in business terms the CEO would understand]
+
+IMMEDIATE RECOMMENDATIONS:
+1. [Top priority fix]
+2. [Second priority fix]
+3. [Third priority fix]
+                </pre>
+            </div>
+        </div>
+
+        <div class="exercise">
+            <h3>Exercise 9.2: Write a Technical Finding</h3>
+            <div class="objective"><strong>🎯 Objective:</strong> Document ONE vulnerability you found with full technical detail, using the template below.</div>
+            <p>Pick any vulnerability from Labs 1–8 and document it professionally.</p>
+            <div class="report-template">
+                <h4>📄 Technical Finding Template</h4>
+                <pre>
+FINDING: [Title]
+═══════════════════════════════════════════
+
+Severity:    [Critical/High/Medium/Low]
+CVSS Score:  [0.0 – 10.0]
+CVSS Vector: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N
+OWASP:       [A01–A10 category]
+CWE:         [CWE-ID — e.g., CWE-639: IDOR]
+Endpoint:    [Affected URL/endpoint]
+Status:      Open
+
+DESCRIPTION:
+[What is the vulnerability? 2-3 sentences explaining the
+technical flaw in clear language.]
+
+IMPACT:
+[What can an attacker do? Data breach? Account takeover?
+Financial loss? Quantify if possible.]
+
+STEPS TO REPRODUCE:
+1. [Step 1 with exact commands/URLs]
+2. [Step 2]
+3. [Step 3]
+
+PROOF OF CONCEPT:
+```
+[Paste your curl command or screenshot description]
+[Paste the response showing the vulnerability]
+```
+
+AFFECTED COMPONENT:
+[File, function, or code section if known]
+
+REMEDIATION:
+[Specific fix — code changes, configuration, etc.]
+Short-term: [Quick mitigation]
+Long-term:  [Proper fix]
+
+REFERENCES:
+- [OWASP link]
+- [CWE link]
+- [Any relevant CVEs or articles]
+                </pre>
+            </div>
+            <button class="toggle-btn" onclick="toggle(this,'sol2')">✅ Show Example Finding</button>
+            <div id="sol2" class="solution">
+                <pre>
+FINDING: Insecure Direct Object Reference (IDOR) — User Data Exposure
+═══════════════════════════════════════════════════════════════════════
+
+Severity:    HIGH
+CVSS Score:  7.5
+CVSS Vector: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N
+OWASP:       A01:2021 — Broken Access Control
+CWE:         CWE-639: Authorization Bypass Through User-Controlled Key
+Endpoint:    GET /api/v1/users/{id}
+Status:      Open
+
+DESCRIPTION:
+The /api/v1/users/{id} endpoint returns full user details including
+username, password, email, balance, and role for any user ID without
+requiring authentication. An attacker can enumerate all users by
+incrementing the ID parameter.
+
+IMPACT:
+An unauthenticated attacker can access all user records including
+plaintext passwords and financial balances. With 7 users in the
+system, complete data breach requires only 7 API calls. This enables
+account takeover, financial fraud, and identity theft.
+
+STEPS TO REPRODUCE:
+1. Send GET request to http://localhost:3000/api/v1/users/1
+2. Observe full admin account details returned
+3. Increment ID: /api/v1/users/2, /api/v1/users/3, etc.
+4. All user records returned without authentication
+
+PROOF OF CONCEPT:
+$ curl http://localhost:3000/api/v1/users/1
+{"id":1,"username":"admin","password":"admin123",
+ "role":"admin","balance":50000,"email":"admin@fakebank.com"}
+
+REMEDIATION:
+Short-term: Add authentication check — require valid session/JWT
+Long-term:  Implement authorization — users can only access their
+            own records. Remove password from API responses entirely.
+
+REFERENCES:
+- https://owasp.org/Top10/A01_2021-Broken_Access_Control/
+- https://cwe.mitre.org/data/definitions/639.html
+                </pre>
+            </div>
+        </div>
+
+        <div class="exercise">
+            <h3>Exercise 9.3: Full Pentest Report — Capstone</h3>
+            <div class="objective"><strong>🎯 Objective:</strong> Write a complete penetration test report for FakeBank covering ALL vulnerabilities you found across Labs 1–8.</div>
+            <p><strong>Your report must include:</strong></p>
+            <ol>
+                <li><strong>Cover Page</strong> — Client name, date, assessor, confidentiality notice</li>
+                <li><strong>Table of Contents</strong></li>
+                <li><strong>Executive Summary</strong> — (Exercise 9.1)</li>
+                <li><strong>Scope & Methodology</strong> — What was tested, how (PTES phases), tools used</li>
+                <li><strong>Findings Summary Table</strong> — All findings sorted by severity</li>
+                <li><strong>Detailed Findings</strong> — At least 5 findings using the template from Exercise 9.2, one from each category:
+                    <ul>
+                        <li>🔓 Access Control (IDOR) — from Lab 1</li>
+                        <li>🔑 Authentication Flaw — from Lab 2 or 3</li>
+                        <li>💰 Business Logic Flaw — from Lab 4</li>
+                        <li>💉 Injection (XSS) — from Lab 5</li>
+                        <li>🔐 Cryptographic Failure — from Lab 8</li>
+                    </ul>
+                </li>
+                <li><strong>Risk Rating Summary</strong> — Findings mapped to OWASP Top 10</li>
+                <li><strong>Remediation Roadmap</strong> — Prioritized fix plan (immediate / short-term / long-term)</li>
+                <li><strong>Appendices</strong> — Raw tool output, full curl commands, screenshots</li>
+            </ol>
+            <button class="toggle-btn" onclick="toggle(this,'hint3')">💡 Pro Tips</button>
+            <div id="hint3" class="hint">
+                <ul>
+                    <li>Use the OWASP map endpoint: <code>curl http://localhost:3000/api/v1/owasp-map</code> to cross-reference your findings</li>
+                    <li>Write for TWO audiences: executives (summary) and developers (technical details)</li>
+                    <li>Always include PROOF — never just say "X is vulnerable" without evidence</li>
+                    <li>Suggest fixes that are SPECIFIC, not generic ("use bcrypt with cost factor 12", not "improve security")</li>
+                    <li>Calculate CVSS scores using the official calculator</li>
+                    <li>Group findings by OWASP category in the summary, but sort by severity in the detailed section</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="exercise">
+            <h3>📚 OWASP WSTG Reference Map</h3>
+            <div class="objective"><strong>🎯 Objective:</strong> Use the built-in OWASP mapping to see how your findings align with industry standards.</div>
+            <pre>
+# Get the full OWASP mapping for all lab vulnerabilities
+curl http://localhost:3000/api/v1/owasp-map | python3 -m json.tool
+
+# This returns each OWASP category with:
+# - Applicable lab exercises
+# - Related WSTG test cases
+# - Affected endpoints</pre>
+            <p>Map your report findings to these categories to ensure complete coverage.</p>
+        </div>
+
+        <div class="concept-box">
+            <h3>🎓 What Makes a Top-Notch Pentester?</h3>
+            <ol>
+                <li><strong>Methodology</strong> — Follow PTES, not random clicking</li>
+                <li><strong>Documentation</strong> — If it's not in the report, it didn't happen</li>
+                <li><strong>Business Context</strong> — Translate technical findings to business risk</li>
+                <li><strong>Reproducibility</strong> — Every finding must have clear steps to reproduce</li>
+                <li><strong>Remediation</strong> — Don't just break things — help fix them</li>
+                <li><strong>Ethics</strong> — Stay in scope. Get authorization. Protect client data.</li>
+                <li><strong>Continuous Learning</strong> — The threat landscape evolves daily</li>
+            </ol>
+        </div>
+
+        <div class="nav-lab">
+            <a href="/lab/crypto">← Lab 8: Crypto</a>
+            <a href="/lab">🏠 Back to Dashboard</a>
+        </div>
+    </div></main>
+
+    <footer><div class="container"><p>&copy; 2026 FakeBank Lab. Educational purposes only.</p></div></footer>
+    <script>function toggle(btn,id){const el=document.getElementById(id);el.style.display=el.style.display==='none'||!el.style.display?'block':'none';}</script>
+</body>
+</html>
