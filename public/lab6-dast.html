@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 4 · DAST · Level 6 · FakeBank</title>
+  <link rel="stylesheet" href="/lab6.css">
+</head>
+<body>
+  <header><nav class="navbar"><div class="container">
+    <div class="logo"><h1>🏦 FakeBank · Level 6</h1></div>
+    <ul class="nav-links">
+      <li><a href="/lab6">All L6 Labs</a></li>
+      <li><a href="/lab">Recon Lab</a></li>
+      <li><button class="toggle-btn" id="mode">👁 Student</button></li>
+    </ul>
+  </div></nav></header>
+
+  <section class="lab-head tt-dast">
+    <div class="container">
+      <a class="backlink" href="/lab6">← All Level 6 labs</a>
+      <h1>🕸️ Lab 4 — DAST (Dynamic Application Security Testing)</h1>
+      <p class="lead">Test the app <b>while it runs</b>, from the outside, like an attacker — no source needed.
+      <i>Like a security inspector with no blueprints who walks the finished house and jiggles every door and
+      window to see which are unlocked.</i> (SAST reads the blueprint; DAST rattles the real doors.)</p>
+      <div class="tags"><span class="owasp-tag">OWASP A03:2021</span><span class="pill">Tools: OWASP ZAP · Burp</span><span class="pill">~40 min</span><span class="pill">3 tasks</span></div>
+    </div>
+  </section>
+
+  <main><div class="container">
+
+    <div class="task-card accent-dast">
+      <div class="task-head"><span class="task-num">LAB 4.1</span><span class="difficulty diff-beginner">Beginner</span><h4>Baseline scan with OWASP ZAP</h4></div>
+      <div class="code-block">docker run --rm -t --network host ghcr.io/zaproxy/zaproxy \
+  zap-baseline.py -t http://localhost:3000</div>
+      <div class="deliver"><span class="lbl">Deliverable</span>The alert list + one sentence on why scanner "alerts" are not yet "findings".</div>
+      <details class="ins"><summary>Instructor — answer</summary>ZAP flags missing headers (CSP, X-Content-Type-Options), the leaked <code>X-Admin-Panel</code> header, cookie flags. Alerts are hypotheses — reproduce each by hand before it's a finding.</details>
+    </div>
+
+    <div class="task-card accent-dast">
+      <div class="task-head"><span class="task-num">LAB 4.2</span><span class="difficulty diff-intermediate">Intermediate</span><h4>Confirm a reflected XSS by hand</h4></div>
+      <div class="code-block">curl -s "http://localhost:3000/api/v1/render-search?q=&lt;script&gt;alert(document.domain)&lt;/script&gt;"</div>
+      <div class="deliver"><span class="lbl">Deliverable</span>The reflected line, and why it executes in a victim's browser.</div>
+      <details class="ins"><summary>Instructor — verified</summary>Response contains, unescaped: <code>You searched for: &lt;script&gt;alert(document.domain)&lt;/script&gt;</code> (<code>server.js:515</code>). CWE-79 — <code>AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N</code> = <span class="score">6.1 Medium</span>. Fix: HTML-escape output / set a CSP.</details>
+    </div>
+
+    <div class="task-card accent-dast">
+      <div class="task-head"><span class="task-num">LAB 4.3</span><span class="difficulty diff-intermediate">Intermediate</span><h4>Intercept &amp; tamper (Burp Repeater)</h4></div>
+      <p>Proxy the app through Burp, capture a request, change a value, replay it — e.g. the IDOR id, or add <code>"role":"admin"</code> to <code>PUT /api/v1/users/2/profile</code> (mass assignment, <code>:497</code>).</p>
+      <div class="deliver"><span class="lbl">Deliverable</span>The original vs modified request and the changed response that proves the flaw.</div>
+      <details class="ins"><summary>Instructor — answer</summary>The mass-assignment body tamper escalates your role; DAST shines because the bug only shows when the app runs.</details>
+    </div>
+
+    <div class="lesson"><b>The lesson:</b> DAST <i>proves exploitability</i> on the live app, but it's blind to code it doesn't reach — coverage is everything, and a green run ≠ secure.</div>
+
+    <div class="pager"><a href="/lab6/sca">← SCA</a><a href="/lab6/ssrf">Next: SSRF →</a></div>
+  </div></main>
+
+  <footer><div class="container">
+    <p>&copy; 2026 FakeBank — Level 6. Educational use on your own local copy only.</p>
+    <p class="disclaimer">⚠️ Answer keys are hidden in Student view. Never test systems you don't own.</p>
+  </div></footer>
+  <script src="/lab6.js"></script>
+</body>
+</html>

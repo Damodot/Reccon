@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 1 · SAST · Level 6 · FakeBank</title>
+  <link rel="stylesheet" href="/lab6.css">
+</head>
+<body>
+  <header><nav class="navbar"><div class="container">
+    <div class="logo"><h1>🏦 FakeBank · Level 6</h1></div>
+    <ul class="nav-links">
+      <li><a href="/lab6">All L6 Labs</a></li>
+      <li><a href="/lab">Recon Lab</a></li>
+      <li><button class="toggle-btn" id="mode">👁 Student</button></li>
+    </ul>
+  </div></nav></header>
+
+  <section class="lab-head tt-sast">
+    <div class="container">
+      <a class="backlink" href="/lab6">← All Level 6 labs</a>
+      <h1>🔎 Lab 1 — SAST with Semgrep</h1>
+      <p class="lead">Find bugs by <b>reading the source</b> without running the app. The model: an untrusted
+      <b>source</b> reaches a dangerous <b>sink</b> with no <b>sanitizer</b> between. Turn raw <i>alerts</i> into
+      confirmed <i>findings</i> — and learn where the scanner goes blind.</p>
+      <div class="tags"><span class="owasp-tag">CWE / A03</span><span class="pill">Tool: Semgrep</span><span class="pill">~45 min</span><span class="pill">4 tasks</span></div>
+    </div>
+  </section>
+
+  <main><div class="container">
+
+    <div class="task-card accent-sast">
+      <div class="task-head"><span class="task-num">LAB 1.1</span><span class="difficulty diff-beginner">Beginner</span><h4>The frontend trap</h4></div>
+      <div class="code-block">semgrep scan --config auto public/login.html</div>
+      <div class="deliver"><span class="lbl">Deliverable</span>The rule count + finding count, and one sentence on why an obviously sketchy page returns so little.</div>
+      <details class="ins"><summary>Instructor — answer</summary>~0 findings. The file is parsed as <b>HTML</b>, so the JavaScript rules never run, and the planted issues (token in <code>localStorage</code>, creds in an HTML comment) are client-side design flaws no default rule encodes. <b>Zero findings ≠ safe.</b></details>
+    </div>
+
+    <div class="task-card accent-sast">
+      <div class="task-head"><span class="task-num">LAB 1.2</span><span class="difficulty diff-beginner">Beginner</span><h4>Scan the backend — the scanner earns its keep</h4></div>
+      <div class="code-block">semgrep scan --config p/javascript --config p/secrets --config p/nodejsscan --config p/owasp-top-ten server.js</div>
+      <div class="deliver"><span class="lbl">Deliverable</span>A table of findings (rule · line · CWE) with the three most severe starred.</div>
+      <details class="ins"><summary>Instructor — verified findings (10)</summary>
+        <table><tr><th>Line</th><th>Class</th><th>CWE</th></tr>
+        <tr><td>113</td><td>hardcoded JWT secret ⭐</td><td>798</td></tr>
+        <tr><td>730</td><td>hardcoded AES key ⭐</td><td>798</td></tr>
+        <tr><td>493/513/544</td><td>reflected XSS into res.send ⭐</td><td>79</td></tr>
+        <tr><td>716 / 717</td><td>weak hash MD5 / SHA1</td><td>327</td></tr>
+        <tr><td>676</td><td>njsscan node_username — <b>FALSE POSITIVE</b></td><td>—</td></tr></table></details>
+    </div>
+
+    <div class="task-card accent-sast">
+      <div class="task-head"><span class="task-num">LAB 1.3</span><span class="difficulty diff-intermediate">Intermediate</span><h4>What the scanner MISSED — read the code</h4></div>
+      <p>By reading <code>server.js</code>, find three bugs the scan did <b>not</b> report: an IDOR, an auth bypass in <code>verifyJWT</code> (~lines 100–150), and the password-reset flaw.</p>
+      <div class="deliver"><span class="lbl">Deliverable</span>For each: file:line, class + CWE, one-line impact, and why a pattern scanner can't see it.</div>
+      <details class="ins"><summary>Instructor — answer</summary><b>IDOR</b> <code>server.js:346</code>; <b>auth bypass</b> — <code>alg:none</code> at <code>:109</code> and <code>fake-jwt-&lt;id&gt;</code> backdoor at <code>:139</code>; <b>reset</b> — predictable token echoed at <code>:294–298</code>, no hashing at <code>:312</code>. Why SAST misses them: no dangerous sink, just a <i>missing check</i> — no pattern to match.</details>
+    </div>
+
+    <div class="task-card accent-sast">
+      <div class="task-head"><span class="task-num">LAB 1.4</span><span class="difficulty diff-advanced">Advanced</span><h4>Teach the scanner — custom rule</h4></div>
+      <div class="code-block">semgrep scan --config labs/sast/fakebank-rules.yaml --no-git-ignore server.js</div>
+      <div class="deliver"><span class="lbl">Deliverable</span>Your rule file + the scan output showing it fire.</div>
+      <details class="ins"><summary>Instructor — verified: 16 findings</summary>hardcoded passwords lines 38–44 + 903; <code>alg:none</code> 109 &amp; 583; IDOR heuristic 347/357/497/682. Gotcha: a <code>metavariable-regex</code> on a string key must start with <code>.*</code> (the value includes its quotes).</details>
+    </div>
+
+    <div class="lesson"><b>The lesson:</b> a clean SAST scan is not a clean bill of health — it finds only the bug classes its rules encode, in the languages it parses, in the files you feed it.</div>
+
+    <div class="pager"><span class="spacer"></span><a href="/lab6/access-control">Next: Access Control →</a></div>
+  </div></main>
+
+  <footer><div class="container">
+    <p>&copy; 2026 FakeBank — Level 6. Educational use on your own local copy only.</p>
+    <p class="disclaimer">⚠️ Answer keys are hidden in Student view. Never test systems you don't own.</p>
+  </div></footer>
+  <script src="/lab6.js"></script>
+</body>
+</html>

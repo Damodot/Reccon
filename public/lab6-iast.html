@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 7 · IAST · Level 6 · FakeBank</title>
+  <link rel="stylesheet" href="/lab6.css">
+</head>
+<body>
+  <header><nav class="navbar"><div class="container">
+    <div class="logo"><h1>🏦 FakeBank · Level 6</h1></div>
+    <ul class="nav-links">
+      <li><a href="/lab6">All L6 Labs</a></li>
+      <li><a href="/lab">Recon Lab</a></li>
+      <li><button class="toggle-btn" id="mode">👁 Student</button></li>
+    </ul>
+  </div></nav></header>
+
+  <section class="lab-head tt-iast">
+    <div class="container">
+      <a class="backlink" href="/lab6">← All Level 6 labs</a>
+      <h1>🎥 Lab 7 — IAST (Interactive Application Security Testing)</h1>
+      <p class="lead">An agent runs <b>inside</b> the process and watches a tainted <b>source</b> (<code>req.query</code>)
+      reach a dangerous <b>sink</b> (<code>res.send</code>) with no sanitizer between. <i>SAST read the blueprint and
+      guessed; DAST rattled the door from outside; IAST is a body-cam on the code.</i> The payoff: near-zero false positives.</p>
+      <div class="tags"><span class="owasp-tag">OWASP A03:2021</span><span class="pill">Tool: Contrast CE / local agent</span><span class="pill">~40 min</span><span class="pill">3 tasks</span></div>
+    </div>
+  </section>
+
+  <main><div class="container">
+
+    <div class="lesson">The industry IAST tool is <b>Contrast Community Edition</b> (a real agent + dashboard, free for individuals, needs an account). To learn the mechanism with zero setup, this lab ships a tiny local agent, <code>labs/iast/iast-agent.js</code>, that instruments the same source→sink.</div>
+
+    <div class="task-card accent-iast">
+      <div class="task-head"><span class="task-num">LAB 7.1</span><span class="difficulty diff-intermediate">Intermediate</span><h4>Attach the agent and drive traffic</h4></div>
+      <div class="code-block">node --require ./labs/iast/iast-agent.js server.js
+
+curl -s "http://localhost:3000/api/v1/render-search?q=hello" -o /dev/null
+curl -s "http://localhost:3000/api/v1/render-search?q=&lt;script&gt;alert(1)&lt;/script&gt;" -o /dev/null</div>
+      <div class="deliver"><span class="lbl">Deliverable</span>The agent's console finding for the malicious request, and confirmation the clean request produced <b>no</b> finding.</div>
+      <details class="ins"><summary>Instructor — verified agent output</summary>
+<pre>[IAST] agent attached -- instrumenting res.send
+
+[IAST] VULNERABILITY #1 -- Reflected XSS (CWE-79)
+  source : req.query.q = "&lt;script&gt;alert(1)&lt;/script&gt;"
+  sink   : res.send (HTML response, unescaped)
+  route  : GET /api/v1/render-search?q=...
+  why    : tainted input reached the HTML sink with no sanitiser between them</pre>
+        The clean <code>?q=hello</code> request logs <b>nothing</b> — that silence is the point.</details>
+    </div>
+
+    <div class="task-card accent-iast">
+      <div class="task-head"><span class="task-num">LAB 7.2</span><span class="difficulty diff-advanced">Advanced</span><h4>Prove the low-false-positive claim</h4></div>
+      <p>HTML-escape the output in the <code>render-search</code> handler (<code>server.js:515</code>), restart with the agent, resend the payload.</p>
+      <div class="deliver"><span class="lbl">Deliverable</span>The agent now stays silent on the same payload — and one sentence on why.</div>
+      <details class="ins"><summary>Instructor — answer</summary>Escaped output contains <code>&amp;lt;script&amp;gt;</code>, not the raw value — so "source appears unescaped in sink" is false and it reports nothing. IAST observes the <i>actual</i> data, not a guess; the SAST rule would still flag the line.</details>
+    </div>
+
+    <div class="task-card accent-iast">
+      <div class="task-head"><span class="task-num">LAB 7.3</span><span class="difficulty diff-advanced">Advanced</span><h4>Correlate SAST + DAST + IAST</h4></div>
+      <div class="deliver"><span class="lbl">Deliverable</span>A 3-row table: tool · what it reported · false-positive risk · needs the app running?</div>
+      <details class="ins"><summary>Instructor — answer</summary>
+        <table><tr><th>Tool</th><th>Saw</th><th>FP risk</th><th>Running?</th></tr>
+        <tr><td>SAST</td><td>the res.send line — a <i>possible</i> flow</td><td>higher</td><td>no</td></tr>
+        <tr><td>DAST</td><td>the payload reflected back</td><td>low</td><td>yes</td></tr>
+        <tr><td>IAST</td><td>the exact source→sink path in-process</td><td>lowest</td><td>yes + traffic</td></tr></table>
+        SAST can't see runtime/config; DAST/IAST only cover exercised paths. Run all three.</details>
+    </div>
+
+    <div class="pager"><a href="/lab6/fuzzing">← Fuzzing</a><a href="/lab6/capstone">Next: Capstone →</a></div>
+  </div></main>
+
+  <footer><div class="container">
+    <p>&copy; 2026 FakeBank — Level 6. Educational use on your own local copy only.</p>
+    <p class="disclaimer">⚠️ Answer keys are hidden in Student view. Never test systems you don't own.</p>
+  </div></footer>
+  <script src="/lab6.js"></script>
+</body>
+</html>

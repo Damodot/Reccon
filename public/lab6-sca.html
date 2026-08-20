@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 3 · SCA · Level 6 · FakeBank</title>
+  <link rel="stylesheet" href="/lab6.css">
+</head>
+<body>
+  <header><nav class="navbar"><div class="container">
+    <div class="logo"><h1>🏦 FakeBank · Level 6</h1></div>
+    <ul class="nav-links">
+      <li><a href="/lab6">All L6 Labs</a></li>
+      <li><a href="/lab">Recon Lab</a></li>
+      <li><button class="toggle-btn" id="mode">👁 Student</button></li>
+    </ul>
+  </div></nav></header>
+
+  <section class="lab-head tt-sca">
+    <div class="container">
+      <a class="backlink" href="/lab6">← All Level 6 labs</a>
+      <h1>📦 Lab 3 — SCA (Software Composition Analysis)</h1>
+      <p class="lead">Check the <b>third-party code you depend on</b> for known CVEs. You didn't write it, but you
+      ship it. <i>Like a car recall: you assembled it perfectly, but a faulty supplier airbag still makes your car
+      dangerous. SCA reads the recall list for every part.</i></p>
+      <div class="tags"><span class="owasp-tag">OWASP A06:2021</span><span class="pill">Tools: Syft · osv-scanner · Trivy</span><span class="pill">~35 min</span><span class="pill">3 tasks</span></div>
+    </div>
+  </section>
+
+  <main><div class="container">
+
+    <div class="task-card accent-sca">
+      <div class="task-head"><span class="task-num">LAB 3.1</span><span class="difficulty diff-beginner">Beginner</span><h4>Inventory — build the SBOM (Syft)</h4></div>
+      <div class="code-block">syft dir:. -o cyclonedx-json &gt; fakebank-sbom.json   # industry SBOM (Anchore Syft)
+syft dir:. -o table                                 # human-readable list</div>
+      <div class="deliver"><span class="lbl">Deliverable</span>The SBOM component count + a transitive dependency you didn't know was there.</div>
+      <details class="ins"><summary>Instructor — verified</summary>Syft emits a <b>78-component</b> CycloneDX SBOM. Direct: express, body-parser, cors, dotenv; transitives include send, serve-static, path-to-regexp, qs, cookie — ~99 packages from 4. You audit <b>everything</b>, not just what you named.</details>
+    </div>
+
+    <div class="task-card accent-sca">
+      <div class="task-head"><span class="task-num">LAB 3.2</span><span class="difficulty diff-beginner">Beginner</span><h4>Scan as-is (osv-scanner) — read "0" correctly</h4></div>
+      <div class="code-block">osv-scanner --lockfile package-lock.json      # Google OSV database
+# also industry-standard:  trivy fs --scanners vuln .</div>
+      <div class="deliver"><span class="lbl">Deliverable</span>The result + one sentence: why can a real bank app show no issues today, yet not be "safe forever"?</div>
+      <details class="ins"><summary>Instructor — verified</summary>osv-scanner: <code>found 99 packages … No issues found</code>. FakeBank's <code>^</code> ranges resolved to the latest patched versions. But new CVEs are published constantly (a scan is a snapshot) and a real repo may be frozen on an old lockfile. SCA must run <b>continuously in CI</b>.</details>
+    </div>
+
+    <div class="task-card accent-sca">
+      <div class="task-head"><span class="task-num">LAB 3.3</span><span class="difficulty diff-advanced">Advanced</span><h4>Catch a real CVE — pin a vulnerable library</h4></div>
+      <div class="code-block">npm install 'lodash@4.17.4'
+osv-scanner --lockfile package-lock.json</div>
+      <div class="deliver"><span class="lbl">Deliverable</span>The advisory ids + severities, and the fix (target version).</div>
+      <details class="ins"><summary>Instructor — verified (osv-scanner)</summary><code>Total 2 packages affected by 10 known vulnerabilities (2 Critical, 2 High, 5 Medium)</code> — e.g. <code>GHSA-xvch-5gv4-984h</code> (minimist, <span class="score">9.8</span>), <code>GHSA-jf85-cpcp-j695</code> (lodash prototype pollution, <span class="score">9.1</span>), each with a fixed-version column. Fix: bump to <code>lodash@4.17.21</code>. This is how Equifax (2017) and Log4Shell (2021) happened.</details>
+    </div>
+
+    <div class="lesson"><b>The lesson:</b> SCA finds <i>known</i> bugs in <i>other people's</i> code. It can't find bugs you wrote (that's SAST), and it won't know about a CVE published tomorrow.</div>
+
+    <div class="pager"><a href="/lab6/access-control">← Access Control</a><a href="/lab6/dast">Next: DAST →</a></div>
+  </div></main>
+
+  <footer><div class="container">
+    <p>&copy; 2026 FakeBank — Level 6. Educational use on your own local copy only.</p>
+    <p class="disclaimer">⚠️ Answer keys are hidden in Student view. Never test systems you don't own.</p>
+  </div></footer>
+  <script src="/lab6.js"></script>
+</body>
+</html>

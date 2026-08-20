@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎓 Level 6 — AppSec Labs · FakeBank</title>
+  <link rel="stylesheet" href="/lab6.css">
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="container">
+        <div class="logo"><h1>🏦 FakeBank · Level 6</h1></div>
+        <ul class="nav-links">
+          <li><a href="/lab6" class="active">All L6 Labs</a></li>
+          <li><a href="/lab">Recon Lab</a></li>
+          <li><a href="/">Bank Site</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <section class="lab-hero">
+    <div class="container">
+      <h1>🎓 Level 6 — Application Security Labs</h1>
+      <p>Eight standalone labs, each on its own page. Use real tools — Semgrep, Syft, osv-scanner, ZAP/Burp,
+      ffuf, an IAST agent — against the FakeBank you run locally. Pick a lab to begin.</p>
+    </div>
+  </section>
+
+  <div class="methodology-bar">
+    <div class="container">
+      <strong>Path:</strong>
+      <span class="tech done">1 · SAST</span>
+      <span class="tech done">2 · Access Control</span>
+      <span class="tech done">3 · SCA</span>
+      <span class="tech done">4 · DAST</span>
+      <span class="tech done">5 · SSRF</span>
+      <span class="tech done">6 · Fuzzing</span>
+      <span class="tech done">7 · IAST</span>
+      <span class="tech done">8 · Capstone</span>
+    </div>
+  </div>
+
+  <main>
+    <div class="container">
+
+      <div class="quick-start">
+        <h3>⚡ Before you start — clone &amp; run FakeBank (once)</h3>
+        <p>On your own laptop (Kali / macOS / Linux):</p>
+<pre>git clone https://github.com/Damodot/Reccon fakebank
+cd fakebank
+npm install
+npm start                             # FakeBank runs on http://localhost:3000
+
+pipx install semgrep                  # SAST         (see SEMGREP-ON-KALI.md)
+brew install syft osv-scanner trivy   # SCA          (or the projects' Linux installers)</pre>
+        <p style="font-size:.9rem;">Keep <code>npm start</code> running in one terminal; use a second for the tools. Restart the app to reset its data.</p>
+      </div>
+
+      <div class="progress-grid">
+        <div class="progress-item"><div class="number">8</div><div>Labs</div></div>
+        <div class="progress-item"><div class="number">28</div><div>Hands-on tasks</div></div>
+        <div class="progress-item"><div class="number">6</div><div>Industry tools</div></div>
+        <div class="progress-item"><div class="number">100%</div><div>Verified on this app</div></div>
+      </div>
+
+      <div class="legalbox"><strong>⚠️ Rules of engagement.</strong> Run FakeBank on your own machine and attack
+      only <code>127.0.0.1</code>. Reading and scanning source is lawful; running these exploits is lawful
+      <strong>only</strong> against your local copy. Never target a system you don't own.</div>
+
+      <div class="lab-grid">
+
+        <div class="lab-card accent-sast">
+          <h3>🔎 Lab 1 — SAST with Semgrep</h3>
+          <span class="owasp-tag">CWE / A03</span> <span class="difficulty diff-beginner">Beginner</span>
+          <p>Find bugs by reading source, without running the app. Turn scanner alerts into confirmed findings.</p>
+          <ul class="learn">
+            <li>source → sink → sanitizer model</li>
+            <li>run Semgrep rule packs on real code</li>
+            <li>where SAST goes blind, and custom rules</li>
+          </ul>
+          <div class="exercise-count">📝 4 tasks • ~45 min</div>
+          <a href="/lab6/sast" class="lab-btn">Start Lab →</a>
+        </div>
+
+        <div class="lab-card accent-ac">
+          <h3>🔓 Lab 2 — Broken Access Control</h3>
+          <span class="owasp-tag">OWASP A01:2021</span> <span class="difficulty diff-intermediate">Intermediate</span>
+          <p>The #1 web risk. Read other users' data (IDOR) and forge your way to admin two different ways.</p>
+          <ul class="learn">
+            <li>horizontal IDOR &amp; excessive data exposure</li>
+            <li>vertical escalation via JWT alg:none</li>
+            <li>the fake-jwt backdoor + CVSS scoring</li>
+          </ul>
+          <div class="exercise-count">📝 4 tasks • ~50 min</div>
+          <a href="/lab6/access-control" class="lab-btn">Start Lab →</a>
+        </div>
+
+        <div class="lab-card accent-sca">
+          <h3>📦 Lab 3 — SCA (Dependencies)</h3>
+          <span class="owasp-tag">OWASP A06:2021</span> <span class="difficulty diff-beginner">Beginner</span>
+          <p>Check the third-party code you ship for known CVEs. Build an SBOM and catch a real vulnerable library.</p>
+          <ul class="learn">
+            <li>generate an SBOM with Syft</li>
+            <li>scan with osv-scanner / Trivy</li>
+            <li>read a "0 findings" correctly + reachability</li>
+          </ul>
+          <div class="exercise-count">📝 3 tasks • ~35 min</div>
+          <a href="/lab6/sca" class="lab-btn">Start Lab →</a>
+        </div>
+
+        <div class="lab-card accent-dast">
+          <h3>🕸️ Lab 4 — DAST (Running App)</h3>
+          <span class="owasp-tag">OWASP A03:2021</span> <span class="difficulty diff-intermediate">Intermediate</span>
+          <p>Test the app from the outside like an attacker. Confirm a reflected XSS and tamper live requests.</p>
+          <ul class="learn">
+            <li>ZAP baseline scan; alerts vs findings</li>
+            <li>confirm reflected XSS by hand</li>
+            <li>intercept &amp; tamper with Burp Repeater</li>
+          </ul>
+          <div class="exercise-count">📝 3 tasks • ~40 min</div>
+          <a href="/lab6/dast" class="lab-btn">Start Lab →</a>
+        </div>
+
+        <div class="lab-card accent-ssrf">
+          <h3>🌐 Lab 5 — SSRF</h3>
+          <span class="owasp-tag">OWASP A10:2021</span> <span class="difficulty diff-advanced">Advanced</span>
+          <p>Trick the server into fetching internal resources — reach an internal API and cloud metadata creds.</p>
+          <ul class="learn">
+            <li>the confused-deputy pattern</li>
+            <li>pivot to internal services + secrets</li>
+            <li>SSRF → cloud metadata (Capital One)</li>
+          </ul>
+          <div class="exercise-count">📝 3 tasks • ~35 min</div>
+          <a href="/lab6/ssrf" class="lab-btn">Start Lab →</a>
+        </div>
+
+        <div class="lab-card accent-fuzz">
+          <h3>🎲 Lab 6 — Fuzzing &amp; Discovery</h3>
+          <span class="owasp-tag">Discovery</span> <span class="difficulty diff-intermediate">Intermediate</span>
+          <p>Brute-force hidden paths and throw malformed input at endpoints to find crashes and secrets.</p>
+          <ul class="learn">
+            <li>content discovery with ffuf</li>
+            <li>loot hidden paths (.git, debug)</li>
+            <li>input fuzzing that breaks the logic</li>
+          </ul>
+          <div class="exercise-count">📝 3 tasks • ~35 min</div>
+          <a href="/lab6/fuzzing" class="lab-btn">Start Lab →</a>
+        </div>
+
+        <div class="lab-card accent-iast">
+          <h3>🎥 Lab 7 — IAST</h3>
+          <span class="owasp-tag">OWASP A03:2021</span> <span class="difficulty diff-advanced">Advanced</span>
+          <p>Run an agent inside the process to watch tainted input reach a sink live — near-zero false positives.</p>
+          <ul class="learn">
+            <li>attach an in-process agent</li>
+            <li>prove the low-false-positive claim</li>
+            <li>correlate SAST + DAST + IAST</li>
+          </ul>
+          <div class="exercise-count">📝 3 tasks • ~40 min</div>
+          <a href="/lab6/iast" class="lab-btn">Start Lab →</a>
+        </div>
+
+        <div class="lab-card accent-cap">
+          <h3>🏁 Lab 8 — Capstone Engagement</h3>
+          <span class="owasp-tag">PTES / Report</span> <span class="difficulty diff-advanced">Advanced</span>
+          <p>Chain everything into one engagement and write a professional pentest report with CVSS-scored findings.</p>
+          <ul class="learn">
+            <li>scope, recon &amp; the full kill-chain</li>
+            <li>correlate all seven techniques</li>
+            <li>write the executive + technical report</li>
+          </ul>
+          <div class="exercise-count">📝 5 tasks • ~90 min</div>
+          <a href="/lab6/capstone" class="lab-btn">Start Lab →</a>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 FakeBank — Level 6 Application Security Labs. For educational use on your own local copy only.</p>
+      <p class="disclaimer">⚠️ Never use these techniques on systems without explicit written permission.</p>
+    </div>
+  </footer>
+</body>
+</html>

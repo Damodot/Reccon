@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 6 · Fuzzing · Level 6 · FakeBank</title>
+  <link rel="stylesheet" href="/lab6.css">
+</head>
+<body>
+  <header><nav class="navbar"><div class="container">
+    <div class="logo"><h1>🏦 FakeBank · Level 6</h1></div>
+    <ul class="nav-links">
+      <li><a href="/lab6">All L6 Labs</a></li>
+      <li><a href="/lab">Recon Lab</a></li>
+      <li><button class="toggle-btn" id="mode">👁 Student</button></li>
+    </ul>
+  </div></nav></header>
+
+  <section class="lab-head tt-fuzz">
+    <div class="container">
+      <a class="backlink" href="/lab6">← All Level 6 labs</a>
+      <h1>🎲 Lab 6 — Fuzzing &amp; content discovery</h1>
+      <p class="lead">Throw volumes of unexpected, malformed, or brute-forced input to find crashes and hidden things.
+      <i>Like crash-testing a car — you don't drive it politely, you slam it into walls to find where it breaks.</i>
+      You enumerated hosts with gobuster in recon; here you fuzz the app's own paths and inputs.</p>
+      <div class="tags"><span class="owasp-tag">Discovery</span><span class="pill">Tools: ffuf · Schemathesis</span><span class="pill">~35 min</span><span class="pill">3 tasks</span></div>
+    </div>
+  </section>
+
+  <main><div class="container">
+
+    <div class="task-card accent-fuzz">
+      <div class="task-head"><span class="task-num">LAB 6.1</span><span class="difficulty diff-beginner">Beginner</span><h4>Content discovery with ffuf</h4></div>
+      <div class="code-block">ffuf -u http://localhost:3000/FUZZ -mc 200,301,401 \
+  -w /usr/share/seclists/Discovery/Web-Content/common.txt</div>
+      <div class="deliver"><span class="lbl">Deliverable</span>The hidden paths you found that aren't linked anywhere.</div>
+      <details class="ins"><summary>Instructor — verified (all 200)</summary><code>/.git/config</code>, <code>/backup</code>, <code>/api/v1/debug</code>, <code>/robots.txt</code> (which leaks <code>/admin-secret-panel-2024</code>). Seed the wordlist from robots.txt — recon feeds fuzzing.</details>
+    </div>
+
+    <div class="task-card accent-fuzz">
+      <div class="task-head"><span class="task-num">LAB 6.2</span><span class="difficulty diff-intermediate">Intermediate</span><h4>Loot a discovered path</h4></div>
+      <div class="code-block">curl -s http://localhost:3000/.git/config
+curl -s http://localhost:3000/api/v1/debug</div>
+      <div class="deliver"><span class="lbl">Deliverable</span>The secrets these unlisted endpoints expose.</div>
+      <details class="ins"><summary>Instructor — verified</summary><code>/.git/config</code> leaks <code>password = SuperSecret2024!</code> (CWE-200, <span class="score">7.5 High</span>); <code>/api/v1/debug</code> returns a debug_info blob. Never ship <code>.git</code> or debug endpoints to production.</details>
+    </div>
+
+    <div class="task-card accent-fuzz">
+      <div class="task-head"><span class="task-num">LAB 6.3</span><span class="difficulty diff-advanced">Advanced</span><h4>Input fuzzing — break the logic</h4></div>
+      <div class="code-block">curl -s -X POST -H 'Content-Type: application/json' \
+  -d '{"userId":2,"productId":1,"quantity":-5}' \
+  http://localhost:3000/api/v1/cart/add</div>
+      <div class="deliver"><span class="lbl">Deliverable</span>An input the app accepts that it never should, and the wrong result.</div>
+      <details class="ins"><summary>Instructor — answer</summary>A <b>negative quantity</b> is accepted (<code>server.js:395</code>) → negative subtotal, driving the total down. Also try huge numbers, non-numeric ids, missing fields. For structured API fuzzing, point <code>schemathesis</code> at the API.</details>
+    </div>
+
+    <div class="lesson"><b>The lesson:</b> fuzzing finds crashes, hidden surface, and boundary bugs — not authorization logic (that's Lab 2). High-volume fuzzing behaves like a DoS: lab only.</div>
+
+    <div class="pager"><a href="/lab6/ssrf">← SSRF</a><a href="/lab6/iast">Next: IAST →</a></div>
+  </div></main>
+
+  <footer><div class="container">
+    <p>&copy; 2026 FakeBank — Level 6. Educational use on your own local copy only.</p>
+    <p class="disclaimer">⚠️ Answer keys are hidden in Student view. Never test systems you don't own.</p>
+  </div></footer>
+  <script src="/lab6.js"></script>
+</body>
+</html>

@@ -194,6 +194,14 @@ app.get('/lab/ssrf', (req, res) => res.sendFile(path.join(__dirname, 'public', '
 app.get('/lab/crypto', (req, res) => res.sendFile(path.join(__dirname, 'public', 'lab-crypto.html')));
 app.get('/lab/report', (req, res) => res.sendFile(path.join(__dirname, 'public', 'lab-report.html')));
 
+// Level 6 — Application Security Labs (dashboard + one page per technique)
+app.get('/lab6', (req, res) => res.sendFile(path.join(__dirname, 'public', 'lab6.html')));
+const LAB6_PAGES = ['sast', 'access-control', 'sca', 'dast', 'ssrf', 'fuzzing', 'iast', 'capstone'];
+app.get('/lab6/:tech', (req, res) => {
+  if (!LAB6_PAGES.includes(req.params.tech)) return res.status(404).send('Unknown Level 6 lab');
+  res.sendFile(path.join(__dirname, 'public', 'lab6-' + req.params.tech + '.html'));
+});
+
 app.get('/admin-secret-panel-2024', requireAuth, requireAdmin, (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'admin.html'));
 });
