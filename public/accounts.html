@@ -23,6 +23,19 @@
         .news-feed-wrap.show { display: block; }
         .news-feed-wrap .feed-head { background: #f3f4f6; padding: 0.5rem 0.9rem; font-size: 0.8rem; font-weight: 600; color: #374151; border-bottom: 1px solid #e5e7eb; }
         #newsFeed { width: 100%; height: 260px; border: 0; display: block; background: #f9fafb; }
+        /* Profile card (consumes /api/v1/users/:id) */
+        .profile-card { display: none; margin-bottom: 1.4rem; }
+        .profile-card.show { display: block; }
+        .profile-card .p-head { display: flex; align-items: center; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #e5e7eb; margin-bottom: 1rem; }
+        .profile-card .p-avatar { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 3px 10px rgba(0,0,0,.15); background: #e5e7eb; flex-shrink: 0; }
+        .profile-card .p-name { font-size: 1.25rem; font-weight: 700; margin: 0; }
+        .profile-card .p-sub { color: #6b7280; font-size: 0.9rem; margin: 0.15rem 0 0; }
+        .profile-card .p-role { display: inline-block; margin-top: 0.4rem; background: #eef2ff; color: #3730a3; font-size: 0.72rem; font-weight: 600; padding: 0.15rem 0.6rem; border-radius: 999px; text-transform: capitalize; }
+        .profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+        .profile-grid .cell { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 0.6rem 0.8rem; }
+        .profile-grid .cell.full { grid-column: 1 / -1; }
+        .profile-grid .k { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.04em; color: #6b7280; margin-bottom: 0.2rem; }
+        .profile-grid .v { font-size: 0.95rem; font-weight: 600; color: #111827; word-break: break-word; }
     </style>
 </head>
 <body>
@@ -36,6 +49,7 @@
                     <li><a href="/">Home</a></li>
                     <li><a href="/accounts" class="active">Accounts</a></li>
                     <li><a href="#" id="newsNavBtn">News</a></li>
+                    <li><a href="#" id="profileNavBtn">Profile</a></li>
                     <li><a href="#" id="logoutBtn">Logout</a></li>
                 </ul>
             </div>
@@ -125,6 +139,184 @@
             </div>
         </div>
     </div>
+
+    <!-- Profile modal (Stored XSS exfiltration demo) -->
+    <div class="news-overlay" id="profileOverlay">
+        <div class="news-modal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
+            <div class="news-modal-header">
+                <h3 id="profileTitle">My Profile</h3>
+                <button type="button" class="news-close" id="profileCloseBtn" aria-label="Close">&times;</button>
+            </div>
+            <div class="news-modal-body">
+                <!-- Profile card: consumes GET /api/v1/users/:id and shows all returned info -->
+                <div class="profile-card" id="profileCard">
+                    <div class="p-head">
+                        <img class="p-avatar" id="profileAvatar" alt="Profile avatar">
+                        <div>
+                            <p class="p-name" id="profileName">—</p>
+                            <p class="p-sub" id="profileSub">—</p>
+                            <span class="p-role" id="profileRole"></span>
+                        </div>
+                    </div>
+                    <div class="profile-grid" id="profileInfo"></div>
+                </div>
+                <form id="profileForm" autocomplete="off">
+                    <div class="news-field">
+                        <label for="profileBio">Bio</label>
+                        <textarea id="profileBio" placeholder="Tell us about yourself..."></textarea>
+                    </div>
+                    <div class="news-actions">
+                        <button type="submit" class="btn btn-primary btn-small">Save Profile</button>
+                        <button type="button" class="btn btn-secondary btn-small" id="viewProfileBtn">View Profile</button>
+                    </div>
+                </form>
+                <p class="news-status" id="profileStatus"></p>
+                <div class="news-feed-wrap" id="profileFeedWrap">
+                    <div class="feed-head">Your Profile</div>
+                    <iframe id="profileFeed" title="FakeBank profile"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ---- Profile modal (Stored XSS exfiltration demo) ----
+        // Mirrors the News modal: "Save Profile" stores the bio with NO
+        // sanitization (the injection source), and "View Profile" loads the
+        // server-rendered profile in an iframe (the sink) where a stored
+        // <script> executes in the viewer's own logged-in session.
+        (function () {
+            const pid = localStorage.getItem('userId') || '1';
+            const USER_API = '/api/v1/users/' + pid;
+            const PROFILE_API = USER_API + '/profile';
+            const profileOverlay = document.getElementById('profileOverlay');
+            const profileStatus = document.getElementById('profileStatus');
+            const profileFeedWrap = document.getElementById('profileFeedWrap');
+            const profileFeed = document.getElementById('profileFeed');
+            const profileCard = document.getElementById('profileCard');
+
+            function openProfile() { profileOverlay.classList.add('open'); loadProfile(); }
+            function closeProfile() { profileOverlay.classList.remove('open'); }
+            function setProfileStatus(msg, ok) {
+                profileStatus.textContent = msg;
+                profileStatus.style.color = ok === false ? '#b91c1c' : '#15803d';
+            }
+
+            // Human-friendly labels + value formatting for the fields the API returns
+            const FIELD_LABELS = {
+                id: 'User ID', username: 'Username', password: 'Password', email: 'Email',
+                balance: 'Balance', role: 'Role', mfa_enabled: 'MFA Enabled', mfa_code: 'MFA Code',
+                profile_pic: 'Profile Picture', bio: 'Bio', account_status: 'Account Status'
+            };
+            function formatValue(key, value) {
+                if (value === '' || value === null || value === undefined) return '—';
+                if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+                if (key === 'balance' && typeof value === 'number') {
+                    return '$' + value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                }
+                return String(value);
+            }
+            // Default "no profile picture" image: a generic grey silhouette,
+            // shown when the user has no profile_pic set.
+            function defaultAvatar() {
+                const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="84" height="84" viewBox="0 0 84 84">' +
+                    '<rect width="84" height="84" fill="#e5e7eb"/>' +
+                    '<circle cx="42" cy="33" r="16" fill="#9ca3af"/>' +
+                    '<path d="M14 78c0-15.5 12.5-28 28-28s28 12.5 28 28z" fill="#9ca3af"/></svg>';
+                return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+            }
+
+            // Consume GET /api/v1/users/:id and render every field it returns
+            async function loadProfile() {
+                setProfileStatus('Loading profile…');
+                try {
+                    const res = await fetch(USER_API);
+                    const data = await res.json();
+                    if (!data.success || !data.user) {
+                        setProfileStatus('Could not load profile: ' + (data.message || 'unknown error'), false);
+                        return;
+                    }
+                    const user = data.user;
+
+                    // Use the user's picture if set, otherwise the default
+                    // "no profile picture" placeholder (also used on load error).
+                    const avatar = document.getElementById('profileAvatar');
+                    avatar.onerror = function () { avatar.onerror = null; avatar.src = defaultAvatar(); };
+                    avatar.src = user.profile_pic || defaultAvatar();
+
+                    document.getElementById('profileName').textContent = user.username || '—';
+                    document.getElementById('profileSub').textContent = user.email || '—';
+                    const roleEl = document.getElementById('profileRole');
+                    roleEl.textContent = user.role || '';
+                    roleEl.style.display = user.role ? 'inline-block' : 'none';
+
+                    // Fields we don't surface in the profile card
+                    const HIDDEN_FIELDS = ['password', 'mfa_code', 'balance'];
+
+                    // Render the API fields into the grid (minus the hidden ones)
+                    const grid = document.getElementById('profileInfo');
+                    grid.innerHTML = '';
+                    Object.keys(user).filter(function (key) {
+                        return HIDDEN_FIELDS.indexOf(key) === -1;
+                    }).forEach(function (key) {
+                        const cell = document.createElement('div');
+                        cell.className = 'cell' + (key === 'bio' ? ' full' : '');
+                        const k = document.createElement('div');
+                        k.className = 'k';
+                        k.textContent = FIELD_LABELS[key] || key;
+                        const v = document.createElement('div');
+                        v.className = 'v';
+                        v.textContent = formatValue(key, user[key]);
+                        cell.appendChild(k);
+                        cell.appendChild(v);
+                        grid.appendChild(cell);
+                    });
+
+                    // Pre-fill the editable bio field with the current value
+                    document.getElementById('profileBio').value = user.bio || '';
+
+                    profileCard.classList.add('show');
+
+                    // Also fetch the server-rendered profile view
+                    // (GET /api/v1/users/:id/profile/render) alongside the data.
+                    profileFeedWrap.classList.add('show');
+                    profileFeed.src = PROFILE_API + '/render?t=' + Date.now();
+
+                    setProfileStatus('Profile loaded from ' + USER_API + ' (+ /profile/render)');
+                } catch (err) {
+                    setProfileStatus('Error loading profile: ' + err.message, false);
+                }
+            }
+
+            document.getElementById('profileNavBtn').addEventListener('click', function (e) { e.preventDefault(); openProfile(); });
+            document.getElementById('profileCloseBtn').addEventListener('click', closeProfile);
+            profileOverlay.addEventListener('click', function (e) { if (e.target === profileOverlay) closeProfile(); });
+
+            // Save Profile -> stores the bio in the database (no sanitization)
+            document.getElementById('profileForm').addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const bio = document.getElementById('profileBio').value;
+                try {
+                    const res = await fetch(PROFILE_API, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ bio: bio })
+                    });
+                    await res.json();
+                    setProfileStatus('Profile saved. Click "View Profile" to see it.');
+                } catch (err) {
+                    setProfileStatus('Error saving profile: ' + err.message, false);
+                }
+            });
+
+            // View Profile -> loads the server-rendered profile, where stored HTML/JS executes
+            document.getElementById('viewProfileBtn').addEventListener('click', function () {
+                profileFeedWrap.classList.add('show');
+                profileFeed.src = PROFILE_API + '/render?t=' + Date.now();
+                setProfileStatus('Loaded your profile — the stored bio is rendered as HTML.');
+            });
+        })();
+    </script>
 
     <script>
         // ---- News modal (Stored XSS demo) ----

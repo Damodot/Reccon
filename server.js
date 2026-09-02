@@ -8,6 +8,18 @@ require('dotenv').config();
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Host binding. Default = localhost (loopback only). Pass `--host 0.0.0.0`
+// (e.g. `npm start -- --host 0.0.0.0`) to expose the app to everyone on the LAN.
+function parseHost() {
+  const argv = process.argv.slice(2);
+  const i = argv.indexOf('--host');
+  if (i !== -1 && argv[i + 1]) return argv[i + 1];
+  const eq = argv.find(a => a.startsWith('--host='));
+  if (eq) return eq.split('=')[1];
+  return process.env.HOST || 'localhost';
+}
+const HOST = parseHost();
+
 // ============================================================
 // 🏦 FAKEBANK — COMPREHENSIVE PENTESTING TRAINING LAB
 // ============================================================
@@ -516,6 +528,78 @@ app.put('/api/v1/users/:id/profile', (req, res) => {
   res.json({ success: true, message: 'Profile updated', user });
 });
 
+// Intentional Stored XSS sink: a user's profile is server-rendered with the
+// `bio` field embedded into the document with NO escaping. If an attacker has
+// stored a <script> in the bio (via the PUT above), it executes in the VIEWER's
+// browser — inside their logged-in session — the moment they open this page.
+// The full profile is also exposed as window.__PROFILE__ and the page shares
+// localStorage with the app (same origin), so the injected script can read the
+// victim's profile + session token and beacon it to the attacker's collector.
+// This is what "View Profile" loads in the Profile modal.
+app.get('/api/v1/users/:id/profile/render', (req, res) => {
+  const user = users.find(u => u.id === parseInt(req.params.id));
+  if (!user) return res.status(404).send('<p>User not found</p>');
+
+  const memberSince = 2018 + (user.id % 7);
+  res.send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${user.username} — FakeBank Profile</title>
+  <style>
+    :root { --navy:#1a3c6e; --ink:#111827; --muted:#6b7280; --line:#e5e7eb; }
+    * { box-sizing:border-box; }
+    body { font-family:-apple-system, Segoe UI, Roboto, sans-serif; margin:0; padding:1.2rem 1rem; background:#f3f4f6; color:var(--ink); }
+    .profile { max-width:540px; margin:0 auto; background:#fff; border:1px solid var(--line); border-radius:14px; box-shadow:0 10px 30px rgba(0,0,0,.06); overflow:hidden; }
+    .banner { height:82px; background:linear-gradient(135deg,#1a3c6e,#2f6fb3); }
+    .avatar-wrap { text-align:center; margin-top:-52px; }
+    .avatar { width:104px; height:104px; border-radius:50%; background:#e5e7eb; border:4px solid #fff; box-shadow:0 3px 10px rgba(0,0,0,.12); }
+    .name { text-align:center; font-size:1.35rem; font-weight:700; margin:.55rem 0 .1rem; }
+    .role-pill { text-align:center; margin-bottom:.2rem; }
+    .role-pill span { display:inline-block; background:#eef2ff; color:#3730a3; font-size:.72rem; font-weight:600; padding:.15rem .6rem; border-radius:999px; text-transform:capitalize; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:.7rem; padding:1.1rem 1.3rem 0; }
+    .cell { background:#f9fafb; border:1px solid var(--line); border-radius:10px; padding:.65rem .8rem; }
+    .cell .k { font-size:.66rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin-bottom:.2rem; }
+    .cell .v { font-size:.98rem; font-weight:600; word-break:break-word; }
+    .cell.full { grid-column:1 / -1; }
+    .bio { color:#374151; font-size:.95rem; font-weight:500; }
+    .foot { text-align:center; color:#9ca3af; font-size:.72rem; padding:1rem 1.3rem 1.2rem; }
+  </style>
+</head>
+<body>
+  <script>
+    // Full profile exposed BEFORE the bio renders, so a stored-XSS payload in
+    // the bio can read window.__PROFILE__ and exfiltrate everything. "<" is
+    // escaped so the bio's own </script> cannot terminate this block early.
+    window.__PROFILE__ = ${JSON.stringify(user).replace(/</g, '\\u003c')};
+  </script>
+  <div class="profile">
+    <div class="banner"></div>
+    <div class="avatar-wrap">
+      <!-- "nobody" placeholder avatar (anonymous silhouette) -->
+      <svg class="avatar" viewBox="0 0 104 104" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="No profile photo">
+        <rect width="104" height="104" rx="52" fill="#e5e7eb"/>
+        <circle cx="52" cy="41" r="19" fill="#b6bdc8"/>
+        <path d="M20 93c0-17.7 14.3-32 32-32s32 14.3 32 32z" fill="#b6bdc8"/>
+      </svg>
+    </div>
+    <div class="name">${user.username}</div>
+    <div class="role-pill"><span>${user.role}</span></div>
+    <div class="grid">
+      <div class="cell"><div class="k">User ID</div><div class="v">#${user.id}</div></div>
+      <div class="cell"><div class="k">Status</div><div class="v">${user.account_status}</div></div>
+      <div class="cell full"><div class="k">Email</div><div class="v">${user.email}</div></div>
+      <div class="cell"><div class="k">Account Balance</div><div class="v">$${Number(user.balance).toLocaleString()}</div></div>
+      <div class="cell"><div class="k">Member Since</div><div class="v">${memberSince}</div></div>
+      <div class="cell full"><div class="k">Bio</div><div class="v bio">${user.bio}</div></div>
+    </div>
+    <div class="foot">FakeBank &bull; profile rendered from your account record</div>
+  </div>
+</body>
+</html>`);
+});
+
 app.get('/api/v1/render-search', (req, res) => {
   const query = req.query.q || '';
   res.send(`<!DOCTYPE html><html><head><title>Search Results</title><link rel="stylesheet" href="/styles.css"></head><body><div class="container" style="padding:2rem;"><h2>Search Results</h2><p>You searched for: ${query}</p><p>No results found.</p><a href="/lab/xss">Back to XSS Lab</a></div></body></html>`);
@@ -989,14 +1073,19 @@ app.use((err, req, res, next) => {
 // ============================================================
 // START SERVER
 // ============================================================
-app.listen(PORT, () => {
+app.listen(PORT, HOST, () => {
+  const shown = HOST === '0.0.0.0' ? '<your-LAN-IP>' : HOST;
+  const netNote = HOST === '0.0.0.0'
+    ? 'Bound to 0.0.0.0 — reachable by everyone on your LAN'
+    : `Bound to ${HOST} — local only (use --host 0.0.0.0 for LAN)`;
   console.log(`
 ╔══════════════════════════════════════════════════════════════════╗
 ║         🏦 FAKEBANK — COMPREHENSIVE PENTESTING LAB              ║
 ║                                                                  ║
 ║  Status: RUNNING (Intentionally Vulnerable)                     ║
-║  Web App: http://localhost:${PORT}                                ║
-║  Lab Dashboard: http://localhost:${PORT}/lab                      ║
+║  Network: ${netNote}
+║  Web App: http://${shown}:${PORT}                                ║
+║  Lab Dashboard: http://${shown}:${PORT}/lab                      ║
 ║                                                                  ║
 ║  📚 LAB MODULES:                                                 ║
 ║  ├─ /lab           → Lab Dashboard & Exercise Index              ║
