@@ -532,6 +532,50 @@ app.get('/api/v1/comments', (req, res) => {
   res.json({ success: true, comments });
 });
 
+// Lab reset helper — wipe all stored news posts
+app.delete('/api/v1/comments', (req, res) => {
+  comments.length = 0;
+  res.json({ success: true, message: 'All news cleared' });
+});
+
+// Intentional Stored XSS sink: news posts are embedded into the HTML document
+// with NO escaping. Because they land in the page as it is parsed, even a bare
+// <script>alert('XSS')</script> executes for every viewer — not just event
+// handlers like <img src=x onerror=...>. This is what "Check News" loads.
+app.get('/api/v1/comments/render', (req, res) => {
+  const rows = comments.length
+    ? comments.map(c => `
+        <div class="cmt">
+          <div class="cmt-head"><span class="cmt-name">${c.name}</span><span class="cmt-date">${c.date}</span></div>
+          <div class="cmt-body">${c.comment}</div>
+        </div>`).join('')
+    : '<p class="empty">No news yet. Use "Post News" to add one.</p>';
+
+  res.send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>FakeBank News</title>
+  <style>
+    body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; padding: 1.2rem; background: #f9fafb; color: #111827; }
+    h2 { margin: 0 0 0.25rem; font-size: 1.2rem; }
+    .sub { color: #6b7280; font-size: 0.85rem; margin-bottom: 1rem; }
+    .cmt { background: #fff; border: 1px solid #e5e7eb; border-left: 4px solid #1a3c6e; border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 0.75rem; }
+    .cmt-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.35rem; }
+    .cmt-name { font-weight: 600; color: #1a3c6e; }
+    .cmt-date { color: #9ca3af; font-size: 0.75rem; }
+    .cmt-body { color: #374151; font-size: 0.95rem; word-break: break-word; }
+    .empty { color: #9ca3af; }
+  </style>
+</head>
+<body>
+  <h2>FakeBank News</h2>
+  <div class="sub">Server-rendered from the database - posts are inserted without sanitization.</div>
+  ${rows}
+</body>
+</html>`);
+});
+
 app.post('/api/v1/validate-input', (req, res) => {
   const { input } = req.body;
   const blacklist = ['<script>', 'alert(', 'onerror', 'onload'];
@@ -893,7 +937,7 @@ app.get('/api/v1/debug', (req, res) => {
         'POST /api/v1/forgot-password', 'POST /api/v1/reset-password',
         'GET /api/v1/oauth/authorize', 'GET /api/v1/oauth/callback', 'POST /api/v1/verify-mfa',
         'GET /api/v1/search?q=', 'GET /api/v1/render-search?q=',
-        'POST /api/v1/comments', 'GET /api/v1/comments', 'POST /api/v1/validate-input',
+        'POST /api/v1/comments', 'GET /api/v1/comments', 'GET /api/v1/comments/render', 'DELETE /api/v1/comments', 'POST /api/v1/validate-input',
         'POST /api/v1/graphql', 'GET /api/v1/export/users', 'GET /api/v1/check-username/:username',
         'GET /api/internal/admin', 'GET /api/internal/backup', 'GET /api/version', 'GET /api/v1/owasp-map'
       ]

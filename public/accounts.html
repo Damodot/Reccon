@@ -5,6 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Accounts - FakeBank</title>
     <link rel="stylesheet" href="styles.css">
+    <style>
+        .news-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: flex-start; justify-content: center; z-index: 1000; padding: 4vh 1rem; overflow-y: auto; }
+        .news-overlay.open { display: flex; }
+        .news-modal { background: #fff; width: 100%; max-width: 640px; border-radius: 10px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+        .news-modal-header { display: flex; justify-content: space-between; align-items: center; padding: 1.1rem 1.5rem; border-bottom: 1px solid #e5e7eb; }
+        .news-modal-header h3 { margin: 0; }
+        .news-close { background: none; border: none; font-size: 1.6rem; line-height: 1; cursor: pointer; color: #6b7280; }
+        .news-modal-body { padding: 1.5rem; }
+        .news-field { margin-bottom: 0.9rem; }
+        .news-field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.3rem; color: #374151; }
+        .news-field input, .news-field textarea { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem; font-family: inherit; box-sizing: border-box; }
+        .news-field textarea { min-height: 70px; resize: vertical; }
+        .news-actions { display: flex; gap: 0.6rem; margin-top: 0.3rem; }
+        .news-status { font-size: 0.85rem; margin: 0.9rem 0 0; min-height: 1.2em; color: #15803d; }
+        .news-feed-wrap { margin-top: 1.2rem; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; display: none; }
+        .news-feed-wrap.show { display: block; }
+        .news-feed-wrap .feed-head { background: #f3f4f6; padding: 0.5rem 0.9rem; font-size: 0.8rem; font-weight: 600; color: #374151; border-bottom: 1px solid #e5e7eb; }
+        #newsFeed { width: 100%; height: 260px; border: 0; display: block; background: #f9fafb; }
+    </style>
 </head>
 <body>
     <header>
@@ -16,6 +35,7 @@
                 <ul class="nav-links">
                     <li><a href="/">Home</a></li>
                     <li><a href="/accounts" class="active">Accounts</a></li>
+                    <li><a href="#" id="newsNavBtn">News</a></li>
                     <li><a href="#" id="logoutBtn">Logout</a></li>
                 </ul>
             </div>
@@ -74,6 +94,84 @@
             <p class="version">Version 2.3.1</p>
         </div>
     </footer>
+
+    <!-- News modal (Stored XSS demo) -->
+    <div class="news-overlay" id="newsOverlay">
+        <div class="news-modal" role="dialog" aria-modal="true" aria-labelledby="newsTitle">
+            <div class="news-modal-header">
+                <h3 id="newsTitle">FakeBank News</h3>
+                <button type="button" class="news-close" id="newsCloseBtn" aria-label="Close">&times;</button>
+            </div>
+            <div class="news-modal-body">
+                <form id="newsForm" autocomplete="off">
+                    <div class="news-field">
+                        <label for="newsName">Name</label>
+                        <input type="text" id="newsName" placeholder="Your name" required>
+                    </div>
+                    <div class="news-field">
+                        <label for="newsComment">News</label>
+                        <textarea id="newsComment" placeholder="Write your news post..." required></textarea>
+                    </div>
+                    <div class="news-actions">
+                        <button type="submit" class="btn btn-primary btn-small">Post News</button>
+                        <button type="button" class="btn btn-secondary btn-small" id="checkNewsBtn">Check News</button>
+                    </div>
+                </form>
+                <p class="news-status" id="newsStatus"></p>
+                <div class="news-feed-wrap" id="newsFeedWrap">
+                    <div class="feed-head">Latest News</div>
+                    <iframe id="newsFeed" title="FakeBank news feed"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ---- News modal (Stored XSS demo) ----
+        const NEWS_API = '/api/v1/comments';
+        const newsOverlay = document.getElementById('newsOverlay');
+        const newsStatus = document.getElementById('newsStatus');
+        const newsFeedWrap = document.getElementById('newsFeedWrap');
+        const newsFeed = document.getElementById('newsFeed');
+
+        function openNews() { newsOverlay.classList.add('open'); }
+        function closeNews() { newsOverlay.classList.remove('open'); }
+
+        function setNewsStatus(msg, ok) {
+            newsStatus.textContent = msg;
+            newsStatus.style.color = ok === false ? '#b91c1c' : '#15803d';
+        }
+
+        document.getElementById('newsNavBtn').addEventListener('click', function (e) { e.preventDefault(); openNews(); });
+        document.getElementById('newsCloseBtn').addEventListener('click', closeNews);
+        newsOverlay.addEventListener('click', function (e) { if (e.target === newsOverlay) closeNews(); });
+
+        // Post News -> stores the post in the database (no sanitization)
+        document.getElementById('newsForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const name = document.getElementById('newsName').value;
+            const comment = document.getElementById('newsComment').value;
+            try {
+                const res = await fetch(NEWS_API, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name: name, comment: comment })
+                });
+                const data = await res.json();
+                setNewsStatus('Posted news #' + data.comment.id + '. Click "Check News" to view it.');
+                document.getElementById('newsComment').value = '';
+            } catch (err) {
+                setNewsStatus('Error posting news: ' + err.message, false);
+            }
+        });
+
+        // Check News -> loads the server-rendered feed, where stored HTML/JS executes
+        document.getElementById('checkNewsBtn').addEventListener('click', function () {
+            newsFeedWrap.classList.add('show');
+            newsFeed.src = NEWS_API + '/render?t=' + Date.now();
+            setNewsStatus('Loaded the news feed - stored posts are rendered as HTML.');
+        });
+    </script>
 
     <script>
         // Check if user is logged in
